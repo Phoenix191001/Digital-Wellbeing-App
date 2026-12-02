@@ -1,5 +1,5 @@
-const CACHE = "pause-v12";
-const FILES = ["./", "index.html", "styles.css", "app.js", "content.js", "people.js", "study.js", "wellbeing.js", "auth.js", "config.js", "insights.js", "reminders.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "qr.svg"];
+const CACHE = "pause-v14";
+const FILES = ["./", "index.html", "styles.css", "app.js", "content.js", "people.js", "study.js", "wellbeing.js", "auth.js", "config.js", "insights.js", "reminders.js", "calm.js", "i18n.js", "ux.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "qr.svg"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {

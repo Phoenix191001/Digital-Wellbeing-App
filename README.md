@@ -17,6 +17,18 @@ F1 Pause check-in · F2 Finish-line bites (24 cards) · F3 Focus sessions + play
 2. Supabase → Authentication → URL Configuration: **Site URL** `https://pause-gamma.vercel.app`, and add the same URL under **Redirect URLs**.
 3. Supabase → Authentication → Sign In / Providers → Email: decide on **Confirm email**. On = students must click a link (Supabase's built-in mailer only sends a few emails per hour; add your own SMTP for a class). Off = instant sign-up. The app handles both.
 
+## UX/UI redesign (Don Norman's 7 principles · perceived performance · safety-by-design)
+- **Home:** 3 labelled primary actions (Check in my mood · Calm down now · Talk to someone) + one daily pick; everything else under "More for today".
+- **Mood Weather** check-in (Stormy → Sunny, left→right) with an "A little → A lot" slider; optimistic save with warm feedback.
+- **Calm down now:** breathing ring synced to "In 4 · Hold 4 · Out 4" with haptic pulses.
+- **Need help now?** (coral, on every screen, even when locked): grounding first, then one-tap call/SMS to a trusted person, counselor or emergency numbers (`CRISIS` in `content.js`, check before launch). Crisis words in the diary open it automatically.
+- **My Private Diary** with padlock, "Only you can see this", and a 2-step "Keep private / Share with counselor" dialog.
+- **App lock:** PIN (+ fingerprint / Face ID via WebAuthn), re-locks when backgrounded, 1-tap header lock.
+- **Calm Plant** grows with check-ins and never resets. **English · اردو · Roman Urdu** for core screens.
+- **Perceived performance:** skeleton cards, step-narration ticker for requests > 400 ms, offline notice + automatic sync on reconnect.
+- **Design tokens:** Deep Teal #0F766E, Soft Mint #CCFBF1, Indigo #4F46E5, Alabaster #F8FAFC, Charcoal #0F172A, Coral #E11D48 (crisis only).
+- **QA:** `node tests/qa.test.js` (360×800 + 390×844: latency/offline, 48px targets & overlaps, axe-core contrast, coral usage, re-lock, crisis pathway). Report: `docs/UX_UI_Redesign_Report.docx` (built by `tests/make_report.py`, screenshots by `tests/shots.js`).
+
 ## Reminders (push notifications)
 Optional, per device (Me → Settings → Reminders, or the 🔔 nudge on Pomodoro/Focus): a notification when a timer ends (even with سكون closed), a wind-down reminder 30 min before bedtime, and an optional daily check-in. `api/push.js` stores only the push address, time zone and reminder choices (Supabase `pause_kv`), and sends with Web Push (VAPID keys in Vercel env: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`).
 **Turn on the every-minute sender once:** run `supabase-reminders.sql` in Supabase → SQL Editor (uses `pg_cron` + `pg_net`). On iPhone, reminders work after installing to the home screen (iOS 16.4+).

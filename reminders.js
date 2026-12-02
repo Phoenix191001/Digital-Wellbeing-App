@@ -12,6 +12,7 @@ const TIMER_TEXT = {
 };
 const b64 = s => { const p = "=".repeat((4 - (s.length % 4)) % 4), r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from([...r].map(ch => ch.charCodeAt(0))); };
 
+import { track } from "./ux.js";
 export function initReminders(c) {
   const S = () => c.S;
   let lastSent = "", syncT = null, busy = false, localShown = 0;
@@ -61,12 +62,12 @@ export function initReminders(c) {
       if (st === "unsupported") return c.toast("This browser can't send notifications. Try Chrome, Edge or Safari.");
       const perm = await Notification.requestPermission();
       if (perm !== "granted") { c.render(); return c.toast(perm === "denied" ? "Notifications are blocked. Allow them in your browser's site settings." : "No problem. You can turn reminders on later."); }
-      const k = await fetch("/api/push").then(r => r.json()).catch(() => ({}));
+      const k = await track(fetch("/api/push").then(r => r.json()).catch(() => ({})), ["Connecting reminders…"]);
       if (!k.publicKey || !k.ready) return c.toast("Reminders aren't set up on the server yet.");
       const reg = await navigator.serviceWorker.ready;
       let sub = await reg.pushManager.getSubscription();
       if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(k.publicKey) });
-      const r = await post({ action: "subscribe", sub: sub.toJSON(), tz: tz(), prefs: prefs(), timers: timersNow() });
+      const r = await track(post({ action: "subscribe", sub: sub.toJSON(), tz: tz(), prefs: prefs(), timers: timersNow() }), ["Saving your reminder choices…", "Setting your time zone…"]);
       if (!r.ok) return c.toast("Couldn't turn reminders on. Check your connection and try again.");
       R().on = true; lastSent = JSON.stringify({ p: prefs(), t: timersNow(), z: tz() }); c.save(); c.render();
       c.toast("Reminders on 🔔");
@@ -80,7 +81,7 @@ export function initReminders(c) {
   }
   async function test() {
     const sub = await getSub().catch(() => null); if (!sub) return c.toast("Turn reminders on first.");
-    const j = sub.toJSON(), r = await post({ action: "test", endpoint: j.endpoint, auth: j.keys.auth });
+    const j = sub.toJSON(), r = await track(post({ action: "test", endpoint: j.endpoint, auth: j.keys.auth }), ["Sending a test to this device…"]);
     c.toast(r.ok && r.body.ok ? "Sent! It should appear in a few seconds 🔔" : "Couldn't send a test right now.");
   }
 

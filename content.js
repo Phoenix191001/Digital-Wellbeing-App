@@ -1,7 +1,16 @@
 // All content is written for Pause. Nothing here is fetched from a server.
 
 // [FILL] Add the counselor's contact details here if available.
-export const COUNSELOR = { name: "Sir Rauf Malick", contact: "" };
+export const COUNSELOR = { name: "Dr. Rauf Malick", contact: "", phone: "", email: "" };
+
+// Crisis pathway (Need help now?). One-tap call buttons. CHECK these numbers for your campus/country before launch.
+export const CRISIS = {
+  emergency: [
+    { label: "Emergency services · Oman", tel: "9999" },
+    { label: "Rescue 1122 · Pakistan", tel: "1122" },
+  ],
+  sms: "I'm not okay right now. Can you call me or come and find me?",
+};
 
 export const BITES = [
   { t: "Tip", h: "The 2-minute start", b: "Stuck on a task? Promise yourself just two minutes. Starting is the hard part; most of the time you will keep going." },

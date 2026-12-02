@@ -35,7 +35,7 @@ export function initStudy(c) {
     } catch { /* no audio */ }
     if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate([120, 80, 120]);
   }
-  const confetti = () => `<div class="confetti" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="left:${(i * 53) % 100}%;animation-delay:${(i % 6) * 0.08}s;background:${["#ff5a5f", "#f59e0b", "#22c55e", "#3b82f6", "#a855f7", "#ec4899"][i % 6]}"></i>`).join("")}</div>`;
+  const confetti = () => `<div class="confetti" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="left:${(i * 53) % 100}%;animation-delay:${(i % 6) * 0.08}s;background:${["#2dd4bf", "#f59e0b", "#22c55e", "#3b82f6", "#a855f7", "#ec4899"][i % 6]}"></i>`).join("")}</div>`;
 
   /* ---------- Study hub ---------- */
   function study() {
@@ -86,7 +86,7 @@ export function initStudy(c) {
     return `<div class="screen pomo ${work ? "" : "brk"}">
       <div><span class="pill">${work ? `🍅 Round ${t.round} of ${p.rounds}` : t.phase === "long" ? "🌴 Long break" : "☕ Short break"}</span></div>
       ${t.label ? `<h2>${esc(t.label)}</h2>` : `<h2>${work ? "Stay with it" : "Rest your eyes"}</h2>`}
-      ${ring(t, work ? "#ff5a5f" : "#22c55e")}
+      ${ring(t, work ? "var(--brand)" : "#22c55e")}
       ${work ? "" : `<p class="mute">${["Stretch 🙆", "Drink some water 💧", "Look out of a window 🪟", "Step outside 🌤️"][t.round % 4]}. Not a feed.</p>`}
       ${t.strict && work ? `<p class="mute">🔒 Strict mode · stay with it</p><button class="ghost wide" data-act="pomoEmergency">Emergency stop</button></div>` : `<div class="row"><button class="primary" data-act="${paused ? "pomoResume" : "pomoPause"}">${paused ? "▶️ Resume" : "⏸️ Pause"}</button><button data-act="pomoSkip">⏭️ Skip</button></div>
       <button class="ghost wide" data-act="pomoStop">End session</button></div>`}`;
@@ -119,7 +119,7 @@ export function initStudy(c) {
   function goalRow(g) {
     const m = weekMin(g.id), pct = Math.min(100, (m / g.target) * 100);
     return `<div class="card goal"><div class="row" style="align-items:center"><div style="flex:0 0 auto" class="fi f-amber">${g.emoji}</div><div style="flex:1"><b>${esc(g.title)}</b><div class="mute">${hm(m)} of ${hm(g.target)} this week ${pct >= 100 ? "· reached 🎉" : ""}</div></div></div>
-      <div class="progress"><i style="width:${pct}%;background:linear-gradient(90deg,#f59e0b,#ff5a5f)"></i></div></div>`;
+      <div class="progress"><i style="width:${pct}%;background:linear-gradient(90deg,#f59e0b,#0F766E)"></i></div></div>`;
   }
   function goals() {
     const gs = live(S().goals), tasks = live(S().tasks), t = today();

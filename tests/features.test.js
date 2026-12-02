@@ -90,8 +90,9 @@ const ffwd = p => patch(p, "s.timer.endAt = Date.now() - 1000");
   await p.click("text=I'm awake"); await p.waitForTimeout(200); s = await S(p);
   ok(s.sleepLog.length === 1 && s.week.find(w => w.sleep === 7.5), "sleep logged 7.5h and copied to My week " + JSON.stringify({ l: s.sleepLog, w: s.week, st: s.sleepStart }));
   await p.click("button:has-text('Rain')"); ok(await p.locator("text=playing").count() === 1, "sleep sound plays"); await p.click("text=⏹️ Stop");
-  await p.goto(U + "#/"); await p.click("button[aria-label='Good']"); s = await S(p); ok(Object.values(s.mood)[0] === "🙂", "mood saved");
-  await p.click("button:has-text('Study')"); s = await S(p); ok(s.checkins.length === 1, "check-in counted");
+  await p.goto(U + "#/"); await p.click("text=Check in my mood"); await p.click("button[role=radio]:has-text('Sunny')"); await p.click("button:text-is('Save')"); await p.waitForSelector("text=Thanks for checking in");
+  s = await S(p); ok(Object.values(s.mood)[0] === "sunny" && s.moodLog.length === 1, "mood weather saved");
+  await p.goto(U + "#/pause"); await p.click("button:has-text('Study')"); s = await S(p); ok(s.checkins.length === 1, "check-in counted");
 
   // ---- accounts: sign up (no email confirmation), sync up
   await p.goto(U + "#/signup"); await p.fill("#su-name", "Saad"); await p.fill("#su-email", "saad@example.com"); await p.fill("#su-pass", "short"); await p.fill("#su-pass2", "short");
@@ -129,8 +130,8 @@ const ffwd = p => patch(p, "s.timer.endAt = Date.now() - 1000");
   await p2.goto(U + "#/account"); await p2.click("text=Delete my account"); await p2.waitForSelector("text=Your account was deleted"); ok(!(await p2.evaluate(() => localStorage.getItem("pause.auth"))), "delete account clears session");
 
   // ---- existing screens still fine
-  for (const h of ["", "do", "read", "safe", "me", "talk", "focus", "challenges", "play", "night", "week", "notes", "settings", "privacy", "guide", "people", "study", "usage", "sleep"]) { await p.goto(U + "#/" + h); await p.waitForTimeout(120); if ((await p.locator("#app").innerText()).length < 30) ok(false, "empty " + h); if (!["talk"].includes(h) && !(await p.locator(".talk").count())) ok(false, "no Talk button on " + h); }
-  ok(true, "all screens render with Talk to someone");
+  for (const h of ["", "do", "read", "safe", "me", "talk", "focus", "challenges", "play", "night", "week", "notes", "settings", "privacy", "guide", "people", "study", "usage", "sleep"]) { await p.goto(U + "#/" + h); await p.waitForTimeout(120); if ((await p.locator("#app").innerText()).length < 30) ok(false, "empty " + h); if (!(await p.locator(".needhelp").count())) ok(false, "no Talk button on " + h); }
+  ok(true, "all screens render with Need help now?");
   console.log("errors:", errs.length ? errs : "none"); ok(errs.length === 0, "no console errors");
   await b.close(); console.log("passed:", pass);
 })().catch(e => { console.error(e); process.exit(1); });

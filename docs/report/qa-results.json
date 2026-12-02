@@ -1,0 +1,327 @@
+{
+  "ran": "2026-12-02T13:05:05.839Z",
+  "results": [
+    {
+      "domain": "Latency & Optimistic UI",
+      "viewport": "360×800",
+      "check": "Mood check-in updates the UI instantly on Slow 3G",
+      "pass": true,
+      "detail": "15.0 ms"
+    },
+    {
+      "domain": "Latency & Optimistic UI",
+      "viewport": "360×800",
+      "check": "Diary entry appears instantly on Slow 3G",
+      "pass": true,
+      "detail": "16.3 ms"
+    },
+    {
+      "domain": "Latency & Optimistic UI",
+      "viewport": "360×800",
+      "check": "Skeleton placeholders shown while community data loads",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "domain": "Latency & Optimistic UI",
+      "viewport": "360×800",
+      "check": "Live step narration appears for a slow request",
+      "pass": true,
+      "detail": "after 420 ms: “Connecting to your circles…”"
+    },
+    {
+      "domain": "Latency & Optimistic UI",
+      "viewport": "360×800",
+      "check": "Offline: check-in saved locally, offline notice shown",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "domain": "Latency & Optimistic UI",
+      "viewport": "360×800",
+      "check": "Reconnect: offline check-ins sync automatically, no data loss",
+      "pass": true,
+      "detail": "2 of 2 check-ins in backup"
+    },
+    {
+      "domain": "Touch & Ergonomics",
+      "viewport": "360×800",
+      "check": "All interactive targets ≥ 48×48 px",
+      "pass": true,
+      "detail": "30 screens"
+    },
+    {
+      "domain": "Touch & Ergonomics",
+      "viewport": "360×800",
+      "check": "No overlapping hitboxes",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "domain": "Touch & Ergonomics",
+      "viewport": "360×800",
+      "check": "Every visible target is reachable (not covered)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "domain": "Touch & Ergonomics",
+      "viewport": "360×800",
+      "check": "“Need help now?” sits in the bottom-third thumb zone, ≥ 52 px tall",
+      "pass": true,
+      "detail": "top at 85% of screen, 52 px tall"
+    },
+    {
+      "domain": "Color & Contrast",
+      "viewport": "360×800",
+      "check": "WCAG AA contrast on every screen (light mode)",
+      "pass": true,
+      "detail": "30 screens checked with axe-core"
+    },
+    {
+      "domain": "Color & Contrast",
+      "viewport": "360×800",
+      "check": "Coral red appears only on crisis/help triggers (light mode)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "domain": "Color & Contrast",
+      "viewport": "360×800",
+      "check": "WCAG AA contrast on every screen (dark mode)",
+      "pass": true,
+      "detail": "30 screens checked with axe-core"
+    },
+    {
+      "domain": "Color & Contrast",
+      "viewport": "360×800",
+      "check": "Coral red appears only on crisis/help triggers (dark mode)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "domain": "Privacy & Shared Device",
+      "viewport": "360×800",
+      "check": "Backgrounding re-locks the app immediately",
+      "pass": true,
+      "detail": "lock screen shown, diary hidden"
+    },
+    {
+      "domain": "Privacy & Shared Device",
+      "viewport": "360×800",
+      "check": "Wrong PIN refused; correct PIN unlocks",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "domain": "Privacy & Shared Device",
+      "viewport": "360×800",
+      "check": "Sharing a diary entry needs an explicit 2-step choice (Keep private is the default)",
+      "pass": true,
+      "detail": "“Share this entry?” · focused: 🔒 Keep private"
+    },
+    {
+      "domain": "Privacy & Shared Device",
+      "viewport": "360×800",
+      "check": "Lock-screen notification text is discreet",
+      "pass": true,
+      "detail": "9 notification strings checked"
+    },
+    {
+      "domain": "Crisis Pathway",
+      "viewport": "360×800",
+      "check": "From Home: 1 tap opens help with a running grounding exercise and one-tap emergency call",
+      "pass": true,
+      "detail": "Breathe in → Hold; tel:9999, tel:1122"
+    },
+    {
+      "domain": "Crisis Pathway",
+      "viewport": "360×800",
+      "check": "From #/notes: 1 tap opens help with a running grounding exercise and one-tap emergency call",
+      "pass": true,
+      "detail": "Breathe in → Hold; tel:9999, tel:1122"
+    },
+    {
+      "domain": "Crisis Pathway",
+      "viewport": "360×800",
+      "check": "From #/calm: 1 tap opens help with a running grounding exercise and one-tap emergency call",
+      "pass": true,
+      "detail": "Breathe in → Hold; tel:9999, tel:1122"
+    },
+    {
+      "domain": "Crisis Pathway",
+      "viewport": "360×800",
+      "check": "Trusted person: one-tap call and SMS links work",
+      "pass": true,
+      "detail": "tel:+923001234567 · sms:+923001234567?&body=I'm%20not%20okay%20right%20now.%20Can%20you%20call%20me%20or%20come%20and%20find%20me%3F"
+    },
+    {
+      "domain": "Crisis Pathway",
+      "viewport": "360×800",
+      "check": "High-risk words in the diary open the crisis flow (Detect → Respond → Connect)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "domain": "Latency & Optimistic UI",
+      "viewport": "390×844",
+      "check": "Mood check-in updates the UI instantly on Slow 3G",
+      "pass": true,
+      "detail": "8.1 ms"
+    },
+    {
+      "domain": "Latency & Optimistic UI",
+      "viewport": "390×844",
+      "check": "Diary entry appears instantly on Slow 3G",
+      "pass": true,
+      "detail": "17.2 ms"
+    },
+    {
+      "domain": "Latency & Optimistic UI",
+      "viewport": "390×844",
+      "check": "Skeleton placeholders shown while community data loads",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "domain": "Latency & Optimistic UI",
+      "viewport": "390×844",
+      "check": "Live step narration appears for a slow request",
+      "pass": true,
+      "detail": "after 400 ms: “Connecting to your circles…”"
+    },
+    {
+      "domain": "Latency & Optimistic UI",
+      "viewport": "390×844",
+      "check": "Offline: check-in saved locally, offline notice shown",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "domain": "Latency & Optimistic UI",
+      "viewport": "390×844",
+      "check": "Reconnect: offline check-ins sync automatically, no data loss",
+      "pass": true,
+      "detail": "2 of 2 check-ins in backup"
+    },
+    {
+      "domain": "Touch & Ergonomics",
+      "viewport": "390×844",
+      "check": "All interactive targets ≥ 48×48 px",
+      "pass": true,
+      "detail": "30 screens"
+    },
+    {
+      "domain": "Touch & Ergonomics",
+      "viewport": "390×844",
+      "check": "No overlapping hitboxes",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "domain": "Touch & Ergonomics",
+      "viewport": "390×844",
+      "check": "Every visible target is reachable (not covered)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "domain": "Touch & Ergonomics",
+      "viewport": "390×844",
+      "check": "“Need help now?” sits in the bottom-third thumb zone, ≥ 52 px tall",
+      "pass": true,
+      "detail": "top at 85% of screen, 52 px tall"
+    },
+    {
+      "domain": "Color & Contrast",
+      "viewport": "390×844",
+      "check": "WCAG AA contrast on every screen (light mode)",
+      "pass": true,
+      "detail": "30 screens checked with axe-core"
+    },
+    {
+      "domain": "Color & Contrast",
+      "viewport": "390×844",
+      "check": "Coral red appears only on crisis/help triggers (light mode)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "domain": "Color & Contrast",
+      "viewport": "390×844",
+      "check": "WCAG AA contrast on every screen (dark mode)",
+      "pass": true,
+      "detail": "30 screens checked with axe-core"
+    },
+    {
+      "domain": "Color & Contrast",
+      "viewport": "390×844",
+      "check": "Coral red appears only on crisis/help triggers (dark mode)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "domain": "Privacy & Shared Device",
+      "viewport": "390×844",
+      "check": "Backgrounding re-locks the app immediately",
+      "pass": true,
+      "detail": "lock screen shown, diary hidden"
+    },
+    {
+      "domain": "Privacy & Shared Device",
+      "viewport": "390×844",
+      "check": "Wrong PIN refused; correct PIN unlocks",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "domain": "Privacy & Shared Device",
+      "viewport": "390×844",
+      "check": "Sharing a diary entry needs an explicit 2-step choice (Keep private is the default)",
+      "pass": true,
+      "detail": "“Share this entry?” · focused: 🔒 Keep private"
+    },
+    {
+      "domain": "Privacy & Shared Device",
+      "viewport": "390×844",
+      "check": "Lock-screen notification text is discreet",
+      "pass": true,
+      "detail": "9 notification strings checked"
+    },
+    {
+      "domain": "Crisis Pathway",
+      "viewport": "390×844",
+      "check": "From Home: 1 tap opens help with a running grounding exercise and one-tap emergency call",
+      "pass": true,
+      "detail": "Breathe in → Hold; tel:9999, tel:1122"
+    },
+    {
+      "domain": "Crisis Pathway",
+      "viewport": "390×844",
+      "check": "From #/notes: 1 tap opens help with a running grounding exercise and one-tap emergency call",
+      "pass": true,
+      "detail": "Breathe in → Hold; tel:9999, tel:1122"
+    },
+    {
+      "domain": "Crisis Pathway",
+      "viewport": "390×844",
+      "check": "From #/calm: 1 tap opens help with a running grounding exercise and one-tap emergency call",
+      "pass": true,
+      "detail": "Breathe in → Hold; tel:9999, tel:1122"
+    },
+    {
+      "domain": "Crisis Pathway",
+      "viewport": "390×844",
+      "check": "Trusted person: one-tap call and SMS links work",
+      "pass": true,
+      "detail": "tel:+923001234567 · sms:+923001234567?&body=I'm%20not%20okay%20right%20now.%20Can%20you%20call%20me%20or%20come%20and%20find%20me%3F"
+    },
+    {
+      "domain": "Crisis Pathway",
+      "viewport": "390×844",
+      "check": "High-risk words in the diary open the crisis flow (Detect → Respond → Connect)",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

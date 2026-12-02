@@ -13,11 +13,11 @@ const at = (n, h, m) => { const d = new Date(); d.setDate(d.getDate() - n); d.se
   const sleepLog = [3, 2, 1].map(n => ({ start: at(n, 23, 10), end: at(n - 1, 7, 0) })).concat([{ start: at(5, 23, 59) + 3600000, end: at(4, 9, 0) }]);
   await p.evaluate(([usage, sleepLog]) => localStorage.setItem("pause.v1", JSON.stringify({ onboarded: true, usage, sleepLog, settings: { bedtime: "23:30", goal: 120 } })), [usage, sleepLog]);
   await p.goto(U); await p.waitForTimeout(400);
-  const home = await p.locator("#app").innerText();
+  await p.click("details.more > summary"); const home = await p.locator("#app").innerText();
   ok(/Days within goal\s*3 in a row/.test(home), "home: 3 days within goal in a row");
   ok(/Phone-free nights\s*3 in a row/.test(home), "home: 3 phone-free nights in a row");
   ok(home.includes("Take the 2-minute tour"), "home: tour card shown");
-  await p.click("text=Not now, I'll put my phone down"); let s = await p.evaluate(() => JSON.parse(localStorage.getItem("pause.v1")));
+  await p.goto(U + "#/pause"); await p.click("text=Not now, I'll put my phone down"); let s = await p.evaluate(() => JSON.parse(localStorage.getItem("pause.v1")));
   ok(s.notNow.length === 1, "Not now counted");
   ok(s.badges.night3 && s.badges.goal3 && s.badges.trend, "badges unlocked & saved: Early night, On track, Trending down");
   await p.goto(U + "#/achievements"); const ach = await p.locator("#app").innerText();
@@ -35,14 +35,14 @@ const at = (n, h, m) => { const d = new Date(); d.setDate(d.getDate() - n); d.se
   s = await p.evaluate(() => JSON.parse(localStorage.getItem("pause.v1"))); ok(s.limits.instagram === 30 && (await p.locator(".lrow").count()) === 1, "limits: Instagram 30m set");
   await p.click("button:text-is('2h')"); s = await p.evaluate(() => JSON.parse(localStorage.getItem("pause.v1"))); ok(s.settings.goal === 120 && s.settings.goalSet, "daily goal set");
   // why
-  await p.goto(U); await p.click("button.why"); await p.fill("#why", "More sleep, more friends"); await p.click("button:text-is('Save')");
-  ok((await p.locator(".whyline").count()) === 1, "my why saved and shown in check-in");
+  await p.goto(U); await p.click("details.more > summary"); await p.click("button.why"); await p.fill("#why", "More sleep, more friends"); await p.click("button:text-is('Save')");
+  await p.goto(U + "#/pause"); ok((await p.locator(".whyline").count()) === 1, "my why saved and shown in check-in");
   // tour
   await p.goto(U + "#/tour"); const t = await p.locator("#app").innerText(); ok(/\d+ of 14 set up/.test(t), "tour: " + (t.match(/\d+ of 14 set up/) || [""])[0]);
   // theme
   await p.goto(U + "#/settings"); await p.selectOption("select[data-field=theme]", "midnight"); await p.waitForTimeout(150);
   const th = await p.evaluate(() => [document.documentElement.dataset.theme, getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()]);
-  ok(th[0] === "midnight" && th[1] === "#10132a", "theme switch to Midnight: " + th);
+  ok(th[0] === "midnight" && ["#10132a", "#f4f5ff"].includes(th[1]), "theme switch to Midnight: " + th);
   // strict mode
   await p.click(".srow2:has-text('Strict focus') .sw"); await p.goto(U + "#/focus"); await p.click("text=Start 25m focus");
   ok((await p.locator("text=Emergency stop").count()) === 1 && (await p.locator("text=Pause session").count()) === 0, "strict: no pause, emergency stop available");

@@ -2,8 +2,8 @@
 // A web app cannot see other apps, so usage is entered by the student. Calm wording only: no red warnings, no grades.
 
 export const APPS = [
-  { id: "instagram", n: "Instagram", e: "📸", c: "#e1306c" }, { id: "tiktok", n: "TikTok", e: "🎵", c: "#25f4ee" },
-  { id: "youtube", n: "YouTube", e: "▶️", c: "#ff3b30" }, { id: "whatsapp", n: "WhatsApp", e: "💬", c: "#25d366" },
+  { id: "instagram", n: "Instagram", e: "📸", c: "#c026d3" }, { id: "tiktok", n: "TikTok", e: "🎵", c: "#25f4ee" },
+  { id: "youtube", n: "YouTube", e: "▶️", c: "#f97316" }, { id: "whatsapp", n: "WhatsApp", e: "💬", c: "#25d366" },
   { id: "snapchat", n: "Snapchat", e: "👻", c: "#fffc00" }, { id: "games", n: "Games", e: "🎮", c: "#8b5cf6" },
   { id: "netflix", n: "Netflix / shows", e: "🎬", c: "#f97316" }, { id: "x", n: "X / Twitter", e: "🐦", c: "#3b82f6" },
   { id: "study", n: "Study apps", e: "📚", c: "#14b8a6" }, { id: "other", n: "Other", e: "📱", c: "#94a3b8" },
@@ -11,6 +11,9 @@ export const APPS = [
 export const MOODS = [["😄", "Great"], ["🙂", "Good"], ["😐", "Okay"], ["😔", "Low"], ["😣", "Stressed"]];
 const SOUNDS = [["rain", "🌧️", "Rain"], ["ocean", "🌊", "Ocean"], ["fan", "🌀", "Fan"], ["brown", "🟤", "Deep hum"]];
 
+import { weatherEmoji } from "./calm.js";
+const monWeek = (off = 0) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) - 7 * off); return Array.from({ length: 7 }, (_, i) => { const x = new Date(d); x.setDate(d.getDate() + i); return x; }); };
+const WD = new Intl.DateTimeFormat([], { weekday: "short" });
 export function initWell(c) {
   const { header, render, toast, today, esc } = c;
   const S = () => c.S;
@@ -23,7 +26,7 @@ export function initWell(c) {
 
   /* ---------- usage tracker ---------- */
   function usage() {
-    const k = usageDay || today(), day = S().usage[k] || { apps: {} }, tot = dayTotal(k), days = lastDays(7);
+    const k = usageDay || today(), day = S().usage[k] || { apps: {} }, tot = dayTotal(k), days = monWeek(0);
     const max = Math.max(60, ...days.map(d => dayTotal(dkey(d))));
     const top = Object.entries(day.apps).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
     const lim = S().limits, overs = top.filter(([id, v]) => lim[id] && v > lim[id]);
@@ -31,7 +34,8 @@ export function initWell(c) {
     const wk = days.map(d => dayTotal(dkey(d))).filter(Boolean), avg = wk.length ? wk.reduce((a, b) => a + b, 0) / wk.length : 0;
     return `${header("App usage 📊", "#/me")}
     <div class="stats"><div><b>${hm(tot)}</b><span>${k === today() ? "logged today" : "logged"}</span></div><div><b>${ci}</b><span>pauses today ⏸️</span></div><div><b>${pt}m</b><span>in سكون</span></div></div>
-    <div class="card"><b>Last 7 days</b><div class="bars">${days.map(d => { const kk = dkey(d), apps = (S().usage[kk] || {}).apps || {}; return `<button class="bar ${kk === k ? "sel" : ""}" data-act="usageDay" data-arg="${kk}" aria-label="${d.toDateString()}: ${hm(dayTotal(kk))}"><span class="stack">${APPS.filter(a => apps[a.id]).map(a => `<i style="height:${(apps[a.id] / max) * 100}%;background:${a.c}"></i>`).join("")}</span><small>${"SMTWTFS"[d.getDay()]}</small></button>`; }).join("")}</div>
+    <div class="card"><b>This week · Monday → Sunday</b><div class="bars" role="img" aria-label="Logged screen time per day this week">${days.map(d => { const kk = dkey(d), apps = (S().usage[kk] || {}).apps || {}; return `<div class="bar ${kk === k ? "sel" : ""}"><span class="stack">${APPS.filter(a => apps[a.id]).map(a => `<i style="height:${(apps[a.id] / max) * 100}%;background:${a.c}"></i>`).join("")}</span><small>${WD.format(d).slice(0, 2)}</small></div>`; }).join("")}</div>
+      ${(() => { const cur = new Date(k + "T12:00:00"), prev = new Date(cur), next = new Date(cur); prev.setDate(cur.getDate() - 1); next.setDate(cur.getDate() + 1); return `<div class="dayswitch"><button class="ghost" data-act="usageDay" data-arg="${dkey(prev)}" aria-label="Previous day">‹</button><b>${k === today() ? "Today" : cur.toLocaleDateString([], { weekday: "long", day: "numeric", month: "short" })}</b><button class="ghost" data-act="usageDay" data-arg="${dkey(next)}" aria-label="Next day" ${k === today() ? "disabled" : ""}>›</button></div>`; })()}
       ${avg ? `<p class="mute">About ${hm(Math.round(avg))} a day on the days you logged.</p>` : ""}</div>
     ${top.length ? `<div class="card"><b>${k === today() ? "Today" : new Date(k + "T00:00").toDateString()}</b>${top.map(([id, v]) => { const a = APPS.find(x => x.id === id); return `<div class="urow"><span>${a.e} ${a.n}</span><span class="ubar"><i style="width:${(v / top[0][1]) * 100}%;background:${a.c}"></i></span><b>${hm(v)}</b></div>`; }).join("")}
       ${overs.length ? `<p class="softnote">💭 ${overs.map(([id]) => APPS.find(x => x.id === id).n).join(" and ")} went past the limit you set. No problem, just something to notice. <a href="#/challenges">Try something else?</a></p>` : top.length ? `<p class="mute">Most time: ${APPS.find(x => x.id === top[0][0]).e} ${APPS.find(x => x.id === top[0][0]).n}.</p>` : ""}</div>` : ""}
@@ -112,7 +116,7 @@ export function initWell(c) {
     return `<div class="card mood"><b>How's today? ${m ? "" : "✨"}</b><div class="emojis">${MOODS.map(([e, n]) => `<button class="${m === e ? "on" : ""}" data-act="mood" data-arg="${e}" aria-label="${n}">${e}</button>`).join("")}</div></div>`;
   }
   function moodWeek() {
-    return `<div class="moodweek">${lastDays(7).map(d => `<span><b>${S().mood[dkey(d)] || "·"}</b><small>${"SMTWTFS"[d.getDay()]}</small></span>`).join("")}</div>`;
+    return `<div class="moodweek" aria-label="Mood weather this week, Monday to Sunday">${monWeek(0).map(d => `<span><b>${S().mood[dkey(d)] ? weatherEmoji(S().mood[dkey(d)]) : "·"}</b><small>${WD.format(d).slice(0, 2)}</small></span>`).join("")}</div>`;
   }
   return { routes: { usage, sleep }, tabs: { usage: "me", sleep: "me" }, actions, moodRow, moodWeek, esc };
 }

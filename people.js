@@ -20,6 +20,14 @@ const RULES = [
 const LK = "pause.community";
 const BLOCK_MSG = { email: "emails", link: "links", phone: "phone numbers", handle: "@handles" };
 
+import { track, skeleton } from "./ux.js";
+// Step narration for slow calls (Doherty threshold); background refreshes stay silent.
+const STEPS = {
+  status: ["Connecting to your circles…"], feed: ["Opening your circle…", "Loading posts from your space…"],
+  post: ["Checking your post is safe…", "Sharing with your circle…"], reply: ["Checking your reply is safe…", "Sending your reply…"],
+  join: ["Creating your made-up name…", "Joining your space…"], roll: ["Picking a made-up name…"], leave: ["Deleting your posts…", "Removing your made-up name…"],
+  report: ["Sending your report…"], circle: ["Updating your circles…"], modList: ["Loading reports…"],
+};
 export function initPeople({ esc, header, render, go, toast, getS, save }) {
   let L = {}; try { L = JSON.parse(localStorage.getItem(LK)) || {}; } catch { L = {}; }
   const saveL = () => localStorage.setItem(LK, JSON.stringify(L));
@@ -28,11 +36,12 @@ export function initPeople({ esc, header, render, go, toast, getS, save }) {
 
   async function api(action, data = {}, extra = {}) {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 9000);
-    try {
+    const run = async () => {
       const r = await fetch("/api/community", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, token: L.token, ...data }), signal: ctl.signal, ...extra });
       let body = {}; try { body = await r.json(); } catch { /* ignore */ }
       return { status: r.status, body };
-    } catch { return { status: 0, body: {} }; } finally { clearTimeout(t); }
+    };
+    try { return await (STEPS[action] ? track(run(), STEPS[action]) : run()); } catch { return { status: 0, body: {} }; } finally { clearTimeout(t); }
   }
 
   /* ---- state ---- */
@@ -55,12 +64,12 @@ export function initPeople({ esc, header, render, go, toast, getS, save }) {
 
   const ago = ts => { const s = (Date.now() - ts) / 1000; return s < 60 ? "just now" : s < 3600 ? `${Math.floor(s / 60)}m ago` : s < 86400 ? `${Math.floor(s / 3600)}h ago` : `${Math.floor(s / 86400)}d ago`; };
   const spaceName = s => (s === "female" ? "Female space" : "Male space");
-  const note = `<p class="mute" style="font-size:.85em">سكون is not a counselor. If you need a person, tap <a href="#/talk">Talk to someone</a>.</p>`;
+  const note = `<p class="mute" style="font-size:.85em">سكون is not a counselor. If you need a person, tap <a href="#/help">Need help now?</a> or <a href="#/talk">Talk to someone</a>.</p>`;
 
   /* ---- screens ---- */
   function people() {
     const r = route(); if (net.status === "idle") { loadStatus(); }
-    if (net.status === "idle" || net.status === "loading") return `${header("Find your people", "#/do")}<div class="card"><p class="mute">Loading…</p></div>`;
+    if (net.status === "idle" || net.status === "loading") return `${header("Find your people", "#/do")}${skeleton(4)}`;
     if (net.status === "offline") return `${header("Find your people", "#/do")}<div class="card"><p>This needs an internet connection.</p><button class="primary block center" data-act="pplRetry">Try again</button></div>${note}`;
     const live = net.status === "on";
     if (!L.rulesOk || !L.space || (live && !L.token)) return joinFlow(live);
@@ -110,12 +119,12 @@ export function initPeople({ esc, header, render, go, toast, getS, save }) {
     return `${header(c.n, "#/people")}<p class="mute">${c.d}</p>
     <div class="row"><button class="${joined ? "" : "primary"}" data-act="pplCircle" data-arg="${id}|${joined ? "leave" : "join"}">${joined ? "Leave this circle" : "Join this circle"}</button><button data-act="pplRefresh">Refresh</button></div>
     ${composer()}
-    ${F.loading ? '<p class="mute">Loading…</p>' : F.err ? `<div class="card"><p>${esc(F.err)}</p></div>` : F.posts.length ? F.posts.map(post).join("") : '<div class="card"><p class="mute">No posts yet. Be the first to say hello.</p></div>'}${note}`;
+    ${F.loading ? skeleton(3, true) : F.err ? `<div class="card"><p>${esc(F.err)}</p></div>` : F.posts.length ? F.posts.map(post).join("") : '<div class="card"><p class="mute">No posts yet. Be the first to say hello.</p></div>'}${note}`;
   }
 
   function composer() {
     if (comp.kind === "selfharm") return `<div class="card warm"><b>Thank you for trusting us with that.</b><p>It sounds like things feel really heavy. We didn't post this, because you deserve a real person. You are not alone.</p>
-      <a class="btn primary wide" href="#/talk">Talk to someone</a>
+      <a class="btn crisis wide" href="#/help">🛟 Need help now?</a><a class="btn wide" href="#/talk">💬 Talk to someone</a>
       <button class="wide" data-act="pplSaveNote">Save it as a private mood note</button><button class="ghost wide" data-act="pplDismiss">Close</button></div>`;
     return `<div class="card"><label for="pp">Share something</label>
       <textarea id="pp" rows="3" maxlength="280" data-draft="post" placeholder="Be kind. No links, numbers or private details.">${esc(comp.draft)}</textarea>

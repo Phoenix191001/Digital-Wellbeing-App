@@ -1,12 +1,13 @@
 // Optional accounts (Supabase Auth over plain HTTPS) + private backup/sync of app data.
 // Without an account nothing changes: everything stays on this phone.
 import { SUPABASE } from "./config.js";
+import { track } from "./ux.js";
 
 const AK = "pause.auth";
 const NOT_SYNCED = ["timer", "sleepStart"]; // device-only
 
 /* ---------- merge (exported for tests) ---------- */
-const KEYS = { focus: x => "f" + x.ts, done: x => "d" + x.ts + x.id, notes: x => "n" + x.ts, week: x => x.date, sleepLog: x => "s" + x.start, goals: x => x.id, tasks: x => x.id, checkins: x => String(x), reviews: x => "r" + x.ts };
+const KEYS = { focus: x => "f" + x.ts, done: x => "d" + x.ts + x.id, notes: x => "n" + x.ts, week: x => x.date, sleepLog: x => "s" + x.start, goals: x => x.id, tasks: x => x.id, checkins: x => String(x), reviews: x => "r" + x.ts, moodLog: x => "m" + x.ts, calmLog: x => "c" + x.ts };
 export function mergeList(a = [], b = [], key) {
   const m = new Map();
   for (const x of [...b, ...a]) { const k = key(x), p = m.get(k); if (!p || (x && x.u || 0) >= (p && p.u || 0)) m.set(k, x); }
@@ -182,7 +183,7 @@ export function initAuth(c) {
       if (!/^\S+@\S+\.\S+$/.test(email)) { msg = "Please enter a valid email."; msgKind = "err"; return; }
       if (p1.length < 8) { msg = "Password needs at least 8 characters."; msgKind = "err"; return; }
       if (p1 !== p2) { msg = "The two passwords don't match."; msgKind = "err"; return; }
-      const r = await req(`${base}/signup?redirect_to=${encodeURIComponent(location.origin + location.pathname)}`, { body: { email, password: p1, data: { name } } });
+      const r = await track(req(`${base}/signup?redirect_to=${encodeURIComponent(location.origin + location.pathname)}`, { body: { email, password: p1, data: { name } } }), ["Creating your account…", "Securing your data…", "Sending your welcome email…"]);
       if (!r.ok) { msg = nice(r); msgKind = "err"; return; }
       if (name) { c.S.profile.name = name; c.saveLocal(); }
       if (r.body.access_token) { setSession(r.body); c.S.onboarded = true; c.saveLocal(); msg = "Account created. Welcome! 🎉"; msgKind = "ok"; go("#/account"); await syncNow(); }
@@ -191,15 +192,15 @@ export function initAuth(c) {
     signIn: () => run(async () => {
       const email = (lastEmail = val("si-email").trim()), pass = val("si-pass");
       if (!email || !pass) { msg = "Enter your email and password."; msgKind = "err"; return; }
-      const r = await req(`${base}/token?grant_type=password`, { body: { email, password: pass } });
+      const r = await track(req(`${base}/token?grant_type=password`, { body: { email, password: pass } }), ["Checking your details…", "Signing you in…"]);
       if (!r.ok || !r.body.access_token) { msg = nice(r); msgKind = "err"; return; }
       setSession(r.body); c.S.onboarded = true; c.saveLocal(); msg = `Welcome back${A.user.name ? ", " + A.user.name : ""}! 👋`; msgKind = "ok";
-      go("#/account"); await syncNow();
+      go("#/account"); await track(syncNow(), ["Restoring your backup…", "Merging with this phone…"]);
     }),
     forgot: () => run(async () => {
       const email = (lastEmail = val("si-email").trim());
       if (!/^\S+@\S+\.\S+$/.test(email)) { msg = "Type your email above first, then tap Forgot password."; msgKind = "err"; return; }
-      const r = await req(`${base}/recover?redirect_to=${encodeURIComponent(location.origin + location.pathname)}`, { body: { email } });
+      const r = await track(req(`${base}/recover?redirect_to=${encodeURIComponent(location.origin + location.pathname)}`, { body: { email } }), ["Sending your reset link…"]);
       msg = r.ok ? `If ${email} has an account, we sent a reset link.` : nice(r); msgKind = r.ok ? "ok" : "err";
     }),
     setPass: () => run(async () => {
@@ -209,7 +210,7 @@ export function initAuth(c) {
       const t = await token(); const r = await req(`${base}/user`, { method: "PUT", token: t, body: { password: p1 } });
       msg = r.ok ? "Password changed ✅" : nice(r); msgKind = r.ok ? "ok" : "err"; if (r.ok) go("#/account");
     }),
-    syncNow: () => syncNow(),
+    syncNow: () => track(syncNow(), ["Backing up your progress…", "Checking your other devices…", "Saving to your private backup…"]),
     saveName: () => { c.S.profile.name = val("pn").trim().slice(0, 30); c.save(); toast("Saved ✨"); },
     signOut: async () => {
       if (!confirm("Sign out? Your data stays on this phone.")) return;
@@ -219,7 +220,7 @@ export function initAuth(c) {
     deleteAccount: async () => {
       if (!confirm("Delete your account and its backup from the server? This cannot be undone.")) return;
       const t = await token(); if (!t) return toast("Please sign in again first.");
-      let ok = false; try { const r = await fetch("/api/account", { method: "POST", headers: { Authorization: `Bearer ${t}` } }); ok = r.ok; } catch { ok = false; }
+      let ok = false; try { const r = await track(fetch("/api/account", { method: "POST", headers: { Authorization: `Bearer ${t}` } }), ["Deleting your backup…", "Removing your account…"]); ok = r.ok; } catch { ok = false; }
       if (!ok) return toast("Couldn't delete right now. Check your connection and try again.");
       A = null; saveA(); sync = { state: "idle", at: 0 }; msg = ""; toast("Your account was deleted."); go("#/me");
     },

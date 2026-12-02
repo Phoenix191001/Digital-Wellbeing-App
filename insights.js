@@ -6,6 +6,8 @@ const dkey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0"
 const daysBack = n => Array.from({ length: n }, (_, i) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (n - 1 - i)); return d; });
 const hm = m => { m = Math.round(m); return m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ""}` : `${m}m`; };
 const WEEKDAY = new Intl.DateTimeFormat([], { weekday: "short" });
+// Mapping: every week view runs Monday → Sunday, left → right (off = weeks back)
+const monWeek = (off = 0) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) - 7 * off); return Array.from({ length: 7 }, (_, i) => { const x = new Date(d); x.setDate(d.getDate() + i); return x; }); };
 const hrs = m => `${(m / 60).toFixed(1)}h`;
 
 export function initInsights(c) {
@@ -80,9 +82,10 @@ export function initInsights(c) {
 
   /* ---------- charts ---------- */
   function goalBars(n, opts = {}) {
-    const ds = daysBack(n), vals = ds.map(d => dayTotal(dkey(d))), max = Math.max(goal() * 1.2, ...vals, 60), split = n - 7;
-    return `<div class="gplot"><span class="goalline" style="bottom:${(goal() / max) * 100}%"></span>${ds.map((d, i) => `<span class="gcol ${i < split ? "faded" : ""} ${i === n - 1 ? "today" : ""}"><i style="height:${(vals[i] / max) * 100}%"></i></span>`).join("")}</div>
-      <div class="glabels">${ds.map((d, i) => `<span class="${i === n - 1 ? "today" : ""}"><small>${i === n - 1 && opts.labels ? "Today" : "SMTWTFS"[d.getDay()]}</small>${opts.labels ? `<small class="v">${vals[i] ? hrs(vals[i]) : "–"}</small>` : ""}</span>`).join("")}</div>`;
+    const ds = n === 14 ? [...monWeek(1), ...monWeek(0)] : monWeek(0), tk = dkey(new Date()), now = Date.now();
+    const vals = ds.map(d => dayTotal(dkey(d))), max = Math.max(goal() * 1.2, ...vals, 60), split = n === 14 ? 7 : 0;
+    return `<div class="gplot"><span class="goalline" style="bottom:${(goal() / max) * 100}%"></span>${ds.map((d, i) => `<span class="gcol ${i < split ? "faded" : ""} ${dkey(d) === tk ? "today" : ""} ${+d > now && dkey(d) !== tk ? "future" : ""}"><i style="height:${(vals[i] / max) * 100}%"></i></span>`).join("")}</div>
+      <div class="glabels">${ds.map((d, i) => `<span class="${dkey(d) === tk ? "today" : ""}"><small>${dkey(d) === tk && opts.labels ? "Today" : WEEKDAY.format(d).slice(0, opts.labels ? 3 : 1)}</small>${opts.labels ? `<small class="v">${vals[i] ? hrs(vals[i]) : "–"}</small>` : ""}</span>`).join("")}</div>`;
   }
   function donut(range) {
     const keys = range === "1" ? [dkey(new Date())] : daysBack(7).map(dkey), sums = {};
@@ -93,7 +96,7 @@ export function initInsights(c) {
     let acc = 0; const grad = parts.map(([a, v]) => { const s = acc; acc += (v / tot) * 100; return `${a.c} ${s}% ${acc}%`; }).join(",");
     return `<div class="donutwrap"><div class="donut" style="background:conic-gradient(${grad})"><div><b>${hrs(tot)}</b><small>top apps</small></div></div>
       <div class="legend">${parts.map(([a, v]) => `<div><i style="background:${a.c}"></i><span>${a.n}</span><b>${Math.round((v / tot) * 100)}%</b></div>`).join("")}</div></div>
-      ${list.map(([id, v]) => { const a = APPS.find(x => x.id === id), lim = S().limits[id] * keys.length, over = lim && v > lim; return `<div class="arow"><span class="aic" style="background:${a.c}22">${a.e}</span><span class="an"><span><b>${a.n}</b><b>${hm(v)}</b></span><span class="ubar"><i style="width:${(v / list[0][1]) * 100}%;background:${over ? "#f87171" : "var(--acc2)"}"></i></span></span></div>`; }).join("")}`;
+      ${list.map(([id, v]) => { const a = APPS.find(x => x.id === id), lim = S().limits[id] * keys.length, over = lim && v > lim; return `<div class="arow"><span class="aic" style="background:${a.c}22">${a.e}</span><span class="an"><span><b>${a.n}</b><b>${hm(v)}</b></span><span class="ubar"><i style="width:${(v / list[0][1]) * 100}%;background:${over ? "#f59e0b" : "var(--acc2)"}"></i></span></span></div>`; }).join("")}`;
   }
 
   /* ---------- insights ---------- */
@@ -106,7 +109,7 @@ export function initInsights(c) {
       <div><small>Last 7 days</small><b>${hm(sum)}</b><span>${withData.length} day${withData.length === 1 ? "" : "s"} with data</span></div><div><small>Daily average</small><b>${hm(withData.length ? sum / withData.length : 0)}</b></div>
       <div><small>Pauses today</small><b>${ci}</b></div><div><small>Avg pauses / day</small><b>${avgCi.toFixed(0)}</b><span>Previous 6 days</span></div>
     </div>
-    <div class="card"><div class="cardhead"><b>Last 14 days</b><small class="mute">dashed line: daily goal ${hm(goal())}</small></div>${goalBars(14)}<p class="mute">Bright bars: this week · faded: the week before</p></div>
+    <div class="card"><div class="cardhead"><b>Last 14 days</b><small class="mute">dashed line: daily goal ${hm(goal())}</small></div>${goalBars(14)}<p class="mute">Monday → Sunday. Bright bars: this week · faded: the week before</p></div>
     <h2>App distribution</h2><div class="seg"><button class="${distRange === "1" ? "on" : ""}" data-act="distRange" data-arg="1">Today</button><button class="${distRange === "7" ? "on" : ""}" data-act="distRange" data-arg="7">${distRange === "7" ? "✓ " : ""}Last 7 days</button></div>
     <div class="card">${donut(distRange)}</div>
     <a class="btn primary wide" href="#/usage">📊 Log today's usage</a>
@@ -118,7 +121,7 @@ export function initInsights(c) {
     const lim = S().limits, chosen = APPS.filter(a => lim[a.id]), t = dkey(new Date()), apps = (S().usage[t] || {}).apps || {};
     return `${header("Limits ⏳", "#/")}<p class="mute" style="margin-top:-6px">Daily allowances you set for yourself</p>
     <div class="card"><div class="cardhead"><b>Daily screen-time goal</b><b>${hm(goal())}</b></div><div class="chips">${[60, 120, 180, 240, 300].map(m => `<button class="${goal() === m ? "on" : ""}" data-act="setGoal" data-arg="${m}">${hm(m)}</button>`).join("")}</div></div>
-    ${chosen.length && !pickApps ? chosen.map(a => { const v = apps[a.id] || 0, p = Math.min(100, (v / lim[a.id]) * 100); return `<div class="card lrow"><span class="aic" style="background:${a.c}22">${a.e}</span><span class="an"><span><b>${a.n}</b><span class="mute">${hm(v)} / ${hm(lim[a.id])}</span></span><span class="ubar"><i style="width:${p}%;background:${v > lim[a.id] ? "#f87171" : "var(--acc2)"}"></i></span></span></div>`; }).join("") + `<button class="wide" data-act="pickApps">✏️ Edit apps</button>`
+    ${chosen.length && !pickApps ? chosen.map(a => { const v = apps[a.id] || 0, p = Math.min(100, (v / lim[a.id]) * 100); return `<div class="card lrow"><span class="aic" style="background:${a.c}22">${a.e}</span><span class="an"><span><b>${a.n}</b><span class="mute">${hm(v)} / ${hm(lim[a.id])}</span></span><span class="ubar"><i style="width:${p}%;background:${v > lim[a.id] ? "#f59e0b" : "var(--acc2)"}"></i></span></span></div>`; }).join("") + `<button class="wide" data-act="pickApps">✏️ Edit apps</button>`
       : pickApps ? `<div class="card">${APPS.filter(a => a.id !== "study").map(a => `<div class="step"><span>${a.e} ${a.n}</span><div class="chips">${[0, 15, 30, 60, 120].map(m => `<button class="${(lim[a.id] || 0) === m ? "on" : ""}" style="min-height:40px;padding:6px 10px" data-act="setLimit" data-arg="${a.id}|${m}">${m ? hm(m) : "Off"}</button>`).join("")}</div></div>`).join("")}<button class="primary wide" data-act="pickApps">Done</button></div>`
       : `<div class="empty"><div class="ebub">⏳</div><b>No apps selected yet</b><p class="mute">Choose the apps that take more of your time than you'd like, then give each one a daily allowance.</p><button class="primary" data-act="pickApps">＋ Choose apps</button></div>`}
     <p class="mute">سكون can't block apps; it shows your limits and reminds you gently. For hard limits, use <a href="#/safe/tools">your phone's own app timers</a>.</p>`;
@@ -159,7 +162,7 @@ export function initInsights(c) {
     const t = dkey(new Date()), used = dayTotal(t), g = goal(), pct = Math.min(1, used / g), over = used > g, C = 2 * Math.PI * 52;
     const tm = c.timer(), focusing = tm && (tm.kind === "pomo" || tm.kind === "focus"), fmin = S().focus.filter(f => dkey(new Date(f.ts)) === t).reduce((a, f) => a + f.min, 0);
     const bs = badgeState(), won = bs.filter(b => b.won).length, [sd, sn] = setupCount();
-    const nights = daysBack(7).map(d => ({ d, ...night(dkey(d)) })), nStreak = named("night", k => night(k).ok), gStreak = named("goal", withinGoal);
+    const nights = monWeek(0).map(d => ({ d, ...night(dkey(d)) })), nStreak = named("night", k => night(k).ok), gStreak = named("goal", withinGoal);
     return `${sd < sn ? `<a class="card btn block feature" href="#/tour"><span class="fi f-blue">🧭</span><span style="flex:1"><b>Take the 2-minute tour</b><br><span class="mute">See which feature solves which problem · ${sd} of ${sn} set up</span></span></a>` : ""}
     <a class="card btn block gring" href="#/usage"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="track"/><circle cx="60" cy="60" r="52" class="val ${over ? "over" : ""}" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}"/></svg>
       <span class="gin"><b>${used ? hm(used) : "–"}</b><small>of ${hm(g)}</small></span>
@@ -173,7 +176,7 @@ export function initInsights(c) {
       <a class="card btn mini" href="#/sleep"><small>Phone-free nights</small><b>${nStreak} in a row</b><span class="mute">Bedtime ${S().settings.bedtime}</span></a></div>
     <a class="card btn block" href="#/sleep" style="display:block;color:inherit"><div class="cardhead"><span class="fi f-amber" style="width:40px;height:40px;flex-basis:40px">🌙</span><span style="flex:1;margin-left:12px"><b>${nStreak} phone-free night${nStreak === 1 ? "" : "s"} in a row</b><br><small class="mute">Lights out by ${S().settings.bedtime} (+30 min)</small></span></div>
       <div class="nights">${nights.map(n => `<span><i class="${n.ok ? "ok" : n.logged ? "no" : ""}">${n.ok ? "✓" : n.logged ? "✕" : "·"}</i><b>${WEEKDAY.format(n.d)}</b><small>${n.late == null ? (n.ok ? "✓" : "") : n.late <= 0 ? "on time" : `+${n.late}m`}</small></span>`).join("")}</div></a>
-    <div class="card"><div class="cardhead"><b>Last 7 days</b><small class="mute">${Object.keys(S().usage).filter(logged).length ? "" : "Not enough history yet"}</small></div>${goalBars(7, { labels: true })}<p class="mute">Dashed line: your daily goal. Only days you log are shown.</p></div>`;
+    <div class="card"><div class="cardhead"><b>Last 7 days</b><small class="mute">${Object.keys(S().usage).filter(logged).length ? "" : "Not enough history yet"}</small></div>${goalBars(7, { labels: true })}<p class="mute">This week, Monday → Sunday. Dashed line: your daily goal.</p></div>`;
   }
 
   const actions = {

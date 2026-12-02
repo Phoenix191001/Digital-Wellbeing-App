@@ -55,7 +55,7 @@ async function newUser(b, space, circle = "study") {
   await p.goto(U); await p.evaluate(() => localStorage.setItem("pause.v1", JSON.stringify({ onboarded: true }))); await p.reload();
   for (const h of ["", "do", "read", "safe", "me", "talk", "focus", "challenges", "play", "night", "week", "notes", "settings", "privacy", "guide", "safe/scams", "people"]) {
     await p.goto(U + "#/" + h); await p.waitForTimeout(250); const t = await p.locator("#app").innerText(); if (t.length < 20) ok(false, "screen " + h + " empty");
-    if (h !== "talk" && await p.locator(".talk").count() === 0 && h !== "focus") ok(false, "no Talk button on " + h);
+    if (await p.locator(".needhelp").count() === 0) ok(false, "no Need help button on " + h);
   }
   ok(true, "existing screens render, Talk button present");
   ok(await p.locator("text=Private · your data stays on this phone").count() >= 0, "banner");
