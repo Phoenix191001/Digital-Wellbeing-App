@@ -2,6 +2,7 @@
 // Without an account nothing changes: everything stays on this phone.
 import { SUPABASE } from "./config.js";
 import { track } from "./ux.js";
+import { loc } from "./i18n.js";
 
 const AK = "pause.auth";
 const NOT_SYNCED = ["timer", "sleepStart"]; // device-only
@@ -154,7 +155,7 @@ export function initAuth(c) {
       <div class="card center"><div class="emoji-xl">☁️</div><p>You're using سكون <b>without an account</b>. Everything stays on this phone.</p>
       <p class="mute">Create one to back up your goals, flashcards, garden and stats, and use them on another device.</p>
       <a class="btn primary wide" href="#/signup">Create account</a><a class="btn wide" href="#/signin">Sign in</a></div>`;
-    const name = c.S.profile.name || A.user.name || "", when = sync.at ? new Date(sync.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "";
+    const name = c.S.profile.name || A.user.name || "", when = sync.at ? new Date(sync.at).toLocaleTimeString(loc(), { hour: "numeric", minute: "2-digit" }) : "";
     return `${header("Account ☁️", "#/me")}${note()}
     <div class="card center"><div class="avatar">${esc(Array.from(name || A.user.email || "?")[0].toUpperCase())}</div><h2 style="margin:.3em 0 0">${esc(name || "Hi there")}</h2><p class="mute">${esc(A.user.email || "")}</p>
       <p>${sync.state === "syncing" ? "🔄 Backing up…" : sync.state === "error" ? "⚠️ Couldn't back up. We'll try again." : sync.at ? `✅ Backed up at ${when}` : "☁️ Ready to back up"}</p>

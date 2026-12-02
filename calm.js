@@ -2,6 +2,7 @@
 // the Calm Plant and the daily pick. Built around Don Norman's principles: labelled actions, instant warm feedback,
 // low-stigma metaphors, chunky controls, coral red only for crisis, left→right mapping (stormy → sunny), and privacy constraints.
 import { COUNSELOR, CRISIS } from "./content.js";
+import { loc, trUI } from "./i18n.js";
 
 export const WEATHER = [["stormy", "⛈️"], ["rainy", "🌧️"], ["cloudy", "⛅"], ["sunny", "☀️"]]; // low → high, left → right
 const LEGACY = { "😄": "sunny", "🙂": "sunny", "😐": "cloudy", "😔": "rainy", "😣": "stormy" };
@@ -87,7 +88,7 @@ export function initCalm(c) {
       el.dataset.phase = k; el.querySelector(".ph").textContent = t(k);
       const ring = el.querySelector(".bring i");
       if (!reduce()) { ring.style.transitionDuration = `${secs}s`; ring.style.transform = k === "b_out" ? "scale(.55)" : "scale(1)"; }
-      const left = Math.max(0, Math.ceil((breath.endAt - Date.now()) / 1000)), pl = el.querySelector(".pl"); if (pl) pl.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")} left`;
+      const left = Math.max(0, Math.ceil((breath.endAt - Date.now()) / 1000)), pl = el.querySelector(".pl"); if (pl) pl.textContent = trUI(`${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")} left`);
       vib(k === "b_hold" ? 15 : 35);
       breath.timer = setTimeout(step, secs * 1000);
     };
@@ -96,7 +97,7 @@ export function initCalm(c) {
   function stopBreath() { if (breath && breath.timer) clearTimeout(breath.timer); breath = null; }
   let calmMin = 2, calmState = "idle";
   function calmPage() {
-    if (calmState === "done") return `${c.header(t("calm"), "#/")}<div class="screen"${rtl()}><div class="emoji-xl">${plant().e}</div><h1>${t("calm_done")}</h1><p class="mute">${calmMin} min · ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</p>
+    if (calmState === "done") return `${c.header(t("calm"), "#/")}<div class="screen"${rtl()}><div class="emoji-xl">${plant().e}</div><h1>${t("calm_done")}</h1><p class="mute">${calmMin} min · ${new Date().toLocaleTimeString(loc(), { hour: "numeric", minute: "2-digit" })}</p>
       <a class="btn primary wide" href="#/mood">⛅ ${t("checkin")}</a><a class="btn wide" href="#/">${t("home")}</a></div>`;
     return `${c.header(t("calm"), "#/")}<div${rtl()}>${ringHTML("calmring")}
       ${calmState === "run" ? `<button class="wide" data-act="calmStop">${t("stop")}</button>` : `<div class="chips center" role="group" aria-label="Minutes">${[1, 2, 3].map(m => `<button class="${calmMin === m ? "on" : ""}" aria-pressed="${calmMin === m}" data-act="calmMin" data-arg="${m}">${m} min</button>`).join("")}</div>

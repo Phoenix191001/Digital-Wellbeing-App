@@ -1,19 +1,19 @@
 {
-  "ran": "2026-12-02T13:05:05.839Z",
+  "ran": "2026-12-02T13:29:41.762Z",
   "results": [
     {
       "domain": "Latency & Optimistic UI",
       "viewport": "360×800",
       "check": "Mood check-in updates the UI instantly on Slow 3G",
       "pass": true,
-      "detail": "15.0 ms"
+      "detail": "18.9 ms"
     },
     {
       "domain": "Latency & Optimistic UI",
       "viewport": "360×800",
       "check": "Diary entry appears instantly on Slow 3G",
       "pass": true,
-      "detail": "16.3 ms"
+      "detail": "17.9 ms"
     },
     {
       "domain": "Latency & Optimistic UI",
@@ -27,7 +27,7 @@
       "viewport": "360×800",
       "check": "Live step narration appears for a slow request",
       "pass": true,
-      "detail": "after 420 ms: “Connecting to your circles…”"
+      "detail": "after 400 ms: “Connecting to your circles…”"
     },
     {
       "domain": "Latency & Optimistic UI",
@@ -167,14 +167,14 @@
       "viewport": "390×844",
       "check": "Mood check-in updates the UI instantly on Slow 3G",
       "pass": true,
-      "detail": "8.1 ms"
+      "detail": "13.3 ms"
     },
     {
       "domain": "Latency & Optimistic UI",
       "viewport": "390×844",
       "check": "Diary entry appears instantly on Slow 3G",
       "pass": true,
-      "detail": "17.2 ms"
+      "detail": "17.3 ms"
     },
     {
       "domain": "Latency & Optimistic UI",

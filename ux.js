@@ -4,6 +4,7 @@
 //  • skeleton(n): placeholder cards with the same geometry as the content they stand in for.
 //  • dialog({...}): accessible confirmation modal (used before sharing or deleting private things).
 //  • offline pill: tells people their data is still saved on the phone when the network drops.
+import { trUI, isUr, translateTree } from "./i18n.js";
 
 const DOHERTY_MS = 400, STEP_MS = 900;
 let tickerTimer = null, stepTimer = null, active = 0;
@@ -14,10 +15,10 @@ export function track(promise, steps = ["Working on it…"]) {
   const el = ticker(); let i = 0, shown = false;
   clearTimeout(tickerTimer); clearInterval(stepTimer);
   tickerTimer = setTimeout(() => {
-    if (!el) return; shown = true; el.hidden = false; el.textContent = steps[0];
-    stepTimer = setInterval(() => { i = Math.min(i + 1, steps.length); el.textContent = i < steps.length ? steps[i] : "Almost ready…"; }, STEP_MS);
+    if (!el) return; shown = true; el.hidden = false; el.textContent = trUI(steps[0]);
+    stepTimer = setInterval(() => { i = Math.min(i + 1, steps.length); el.textContent = trUI(i < steps.length ? steps[i] : "Almost ready…"); }, STEP_MS);
   }, DOHERTY_MS);
-  const done = () => { active--; if (active > 0) return; clearTimeout(tickerTimer); clearInterval(stepTimer); if (el && shown) { el.textContent = "Done ✓"; setTimeout(() => { if (!active) el.hidden = true; }, 500); } else if (el) el.hidden = true; };
+  const done = () => { active--; if (active > 0) return; clearTimeout(tickerTimer); clearInterval(stepTimer); if (el && shown) { el.textContent = trUI("Done ✓"); setTimeout(() => { if (!active) el.hidden = true; }, 500); } else if (el) el.hidden = true; };
   return Promise.resolve(promise).then(v => { done(); return v; }, e => { done(); throw e; });
 }
 
@@ -29,6 +30,7 @@ export function dialog({ title, body, actions }) {
     const host = document.getElementById("modal"), prev = document.activeElement;
     host.innerHTML = `<div class="scrim" data-close></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dlg-t"><h2 id="dlg-t">${title}</h2><div class="dlg-body">${body || ""}</div>
       <div class="dlg-actions">${actions.map((a, i) => `<button type="button" class="${a.kind || ""} wide" data-v="${i}">${a.label}</button>`).join("")}</div></div>`;
+    if (isUr()) translateTree(host);
     host.hidden = false;
     const close = v => { host.hidden = true; host.innerHTML = ""; document.removeEventListener("keydown", key); if (prev && prev.focus) prev.focus(); resolve(v); };
     const key = e => {

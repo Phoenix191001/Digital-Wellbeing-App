@@ -1,5 +1,7 @@
-// English · اردو · Roman Urdu for the core, high-stress screens (Home, Mood Weather, Calm, Need help, Diary, Lock, navigation).
-// Other screens stay in English for now. Urdu blocks are rendered right-to-left.
+// English · اردو · Roman Urdu. The core screens use t() keys below (all three languages).
+// Urdu covers the whole app: everything else is translated by translateTree(), a DOM layer that looks up the
+// rendered English text in the UR dictionary (ur.js) just before it reaches the screen. Urdu is right-to-left.
+import { UR, UR_BLOCKS } from "./ur.js";
 export const LANGS = [["en", "English"], ["ur", "اردو"], ["ru", "Roman Urdu"]];
 
 const T = {
@@ -45,3 +47,73 @@ export function makeT(getLang) {
   return (k, vars = {}) => { const row = T[k]; if (!row) return k; let s = row[IDX[getLang()] ?? 0] || row[0]; for (const [a, b] of Object.entries(vars)) s = s.split(`{${a}}`).join(b); return s; };
 }
 export const isRTL = lang => lang === "ur";
+
+/* ---------- whole-app Urdu: translate rendered English text ---------- */
+export const isUr = () => document.documentElement.lang === "ur";
+export const loc = () => (isUr() ? "ur-PK" : []);  // for Intl date/time formatters
+const NUM = /\d+(?:\.\d+)?/g;
+const fill = (s, nums) => { let i = 0; return s.replace(/\{n\}/g, () => (i < nums.length ? nums[i++] : "")); };
+const look = core => { if (UR[core]) return UR[core]; const nums = core.match(NUM); if (!nums) return null; const v = UR[core.replace(NUM, "{n}")]; return v ? fill(v, nums) : null; };
+// [regex on the English core, function returning Urdu]
+const PATTERNS = [
+  [/^(Less|More) (.+)$/, (m) => `${m[2]} ${m[1] === "Less" ? "کم کریں" : "زیادہ کریں"}`],
+  [/^(.+) \(minutes$/, (m) => `${m[1]} (منٹ`],
+  [/^Achievement unlocked: (.+)$/, (m) => `بیج حاصل ہوا: ${trText(m[1])}`],
+  [/^(.+): (.+), (\d+) check-in days?$/, (m) => `${trText(m[1])}: ${trText(m[2])}، ${m[3]} چیک اِن دن`],
+  [/^(.+) went past the limit you set\. No problem, just something to notice$/, (m) => `${m[1].replace(/ and /g, " اور ")} آپ کی طے کی گئی حد سے آگے نکل گئی۔ کوئی بات نہیں، بس دھیان دینے کی بات ہے`],
+  [/^Your why: (.*)$/s, (m) => `آپ کی وجہ: ${m[1]}`],
+  [/^QR code for (.+)$/, (m) => `${m[1]} کا QR کوڈ`],
+  [/^(\d+)\. (.+)$/, (m) => { const v = trCore(m[2]); return v === m[2] ? null : `${m[1]}۔ ${v}`; }],
+];
+function trCore(core) {
+  if (!core) return core;
+  let v = look(core); if (v) return v;
+  for (const [re, f] of PATTERNS) { const m = core.match(re); if (m) { const r = f(m); if (r) return r; } }
+  if (/[.!?] \S/.test(core)) { const parts = core.split(/(?<=[.!?]) (?=\S)/), out = parts.map(p => trText(p)); if (out.some((x, i) => x !== parts[i])) return out.join(" "); }
+  if (core.includes(" · ")) { const parts = core.split(" · "), out = parts.map(p => trText(p)); if (out.some((x, i) => x !== parts[i])) return out.join(" · "); }
+  return core;
+}
+const DUR = /^[\s+]*\d+(?:\.\d+)?[hm](?:[\s/]+\d+(?:\.\d+)?[hm])*\s*$/; // "2h 40m", "1h 30m / 1h", "+295m"
+const PUNCT = { ".": "۔", "?": "؟", ",": "،", ";": "؛" };
+export function trText(s) {
+  if (!s || !/[A-Za-z]/.test(s)) return s;
+  if (DUR.test(s)) return s.replace(/(\d+(?:\.\d+)?)h\b/g, "$1 گھنٹے").replace(/(\d+)m\b/g, "$1 منٹ");
+  const m = s.match(/^(\s*)([^\p{L}\p{N}]*?)([\p{L}\p{N}].*?)?([^\p{L}\p{N}<>)'”"]*)(\s*)$/su);
+  if (!m || !m[3]) return s;
+  let [, ws1, pre, core, suf, ws2] = m;
+  let v = trCore(core);
+  if (v === core) { // the dictionary keeps a closing bracket/quote off some keys ("Set daily limits (optional")
+    const m2 = core.match(/^(.*?)([)'”"]+)$/s); if (m2) { const v2 = trText(m2[1]); if (v2 !== m2[1]) { v = v2; suf = suf.replace(/^[.?]/, ""); const open = (v2.match(/\(/g) || []).length - (v2.match(/\)/g) || []).length; suf = (open > 0 ? m2[2] : m2[2].replace(")", "")) + suf; } }
+    if (v === core) return s;
+  }
+  if (/[۔؟]$/.test(v)) suf = suf.replace(/^[.?]/, "");
+  suf = suf.replace(/^[.?,;]/, c => PUNCT[c]);
+  return ws1 + pre + v + suf + ws2;
+}
+export const trUI = s => (isUr() ? trText(s) : s);
+const SKIP = new Set(["SCRIPT", "STYLE", "TEXTAREA", "svg", "SVG", "CODE"]);
+const INLINE = new Set(["B", "I", "A", "SPAN", "BDI", "SMALL", "CODE", "BR", "STRONG", "EM"]);
+const ATTRS = ["placeholder", "aria-label", "title", "alt"];
+const normWS = s => s.replace(/\s+/g, " ").trim();
+function trBlock(el) {
+  const html = normWS(el.innerHTML), nums = [];
+  const key = html.replace(/(>[^<]*)|(^[^<]*)/g, seg => seg.replace(NUM, d => (nums.push(d), "{n}")));
+  const v = UR_BLOCKS[key];
+  if (!v) return false;
+  el.innerHTML = fill(v, nums); return true;
+}
+export function translateTree(root) {
+  const visit = el => {
+    if (el.nodeType === 1) {
+      if (el.hasAttribute("data-noi18n")) return;
+      for (const a of ATTRS) { const v = el.getAttribute(a); if (v && /[A-Za-z]/.test(v)) { const t = trText(v); if (t !== v) el.setAttribute(a, t); } }
+      if (SKIP.has(el.tagName)) return;
+      if (el.tagName === "INPUT" && (el.type === "button" || el.type === "submit") && el.value) el.value = trText(el.value);
+    }
+    const kids = [...el.childNodes];
+    if (el.nodeType === 1 && kids.some(n => n.nodeType === 1 && INLINE.has(n.tagName)) && !kids.some(n => n.nodeType === 1 && !INLINE.has(n.tagName)) && kids.some(n => n.nodeType === 3 && /[A-Za-z]/.test(n.nodeValue)) && trBlock(el)) return;
+    for (const n of kids) { if (n.nodeType === 3) { const v = trText(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; } else if (n.nodeType === 1 || n.nodeType === 11) visit(n); }
+  };
+  visit(root);
+  return root;
+}

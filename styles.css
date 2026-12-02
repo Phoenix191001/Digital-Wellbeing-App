@@ -398,3 +398,25 @@ input[type=tel]{font:inherit;width:100%;padding:12px;border-radius:12px;border:1
 .sw{height:48px!important;width:56px}
 .sw i{top:8px!important;bottom:auto!important;height:32px}
 input[type=range]{height:48px!important;min-height:48px}
+/* ---------- Urdu: whole app right-to-left ---------- */
+[dir=rtl] body{font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Noto Naskh Arabic",system-ui,sans-serif;line-height:1.75}
+[dir=rtl] button.block,[dir=rtl] .btn.block,[dir=rtl] .qt,[dir=rtl] .feature,[dir=rtl] .gring,[dir=rtl] .mini,[dir=rtl] .why,[dir=rtl] .card.btn.feature,[dir=rtl] .card.btn.act,[dir=rtl] .card.btn.pick,[dir=rtl] .card.btn.plantcard{text-align:right}
+[dir=rtl] .chev{margin-left:0;margin-right:auto;transform:scaleX(-1)}
+[dir=rtl] .back,[dir=rtl] .dayswitch button{transform:scaleX(-1)}
+[dir=rtl] ol.steps{padding-left:0;padding-right:1.2em}
+[dir=rtl] blockquote{border-left:0;border-right:4px solid var(--brand)}
+[dir=rtl] .qt::after{right:auto;left:-24px}
+[dir=rtl] .talk{right:auto;left:14px}
+[dir=rtl] .sw i::after{left:auto;right:5px}[dir=rtl] .sw input:checked+i::after{left:auto;right:29px}
+[dir=rtl] .gin{left:auto;right:18px}
+[dir=rtl] #lswitch{right:auto;left:18px}
+[dir=rtl] .bars,[dir=rtl] .glabels,[dir=rtl] .gplot,[dir=rtl] .moodweek,[dir=rtl] .nights,[dir=rtl] .keypad,[dir=rtl] .pindots,[dir=rtl] .clock,[dir=rtl] .timer,[dir=rtl] input[type=time],[dir=rtl] input[type=email],[dir=rtl] input[type=password]{direction:ltr}
+@media(min-width:760px){
+ [dir=rtl][data-layout="pc"] #app{padding:36px calc(var(--side) + 48px) 64px 48px}
+ [dir=rtl][data-layout="pc"] #app.nonav{padding-right:48px}
+ [dir=rtl][data-layout="pc"] nav.tabs{left:auto;right:0;border-right:0;border-left:1px solid var(--line)}
+ [dir=rtl][data-layout="pc"] nav.tabs a{text-align:right}
+ [dir=rtl][data-layout="pc"] .talk{right:auto;left:32px}
+ [dir=rtl][data-layout="pc"] .needhelp{right:auto;left:32px}
+}
+[dir=rtl] .sgrid b,[dir=rtl] .stats b,[dir=rtl] .gside b{font-size:1.15em;white-space:nowrap;line-height:1.5}

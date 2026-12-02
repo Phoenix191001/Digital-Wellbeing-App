@@ -12,8 +12,10 @@ export const MOODS = [["😄", "Great"], ["🙂", "Good"], ["😐", "Okay"], ["�
 const SOUNDS = [["rain", "🌧️", "Rain"], ["ocean", "🌊", "Ocean"], ["fan", "🌀", "Fan"], ["brown", "🟤", "Deep hum"]];
 
 import { weatherEmoji } from "./calm.js";
+import { loc, isUr } from "./i18n.js";
 const monWeek = (off = 0) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) - 7 * off); return Array.from({ length: 7 }, (_, i) => { const x = new Date(d); x.setDate(d.getDate() + i); return x; }); };
-const WD = new Intl.DateTimeFormat([], { weekday: "short" });
+const WD = { format: d => new Intl.DateTimeFormat(loc(), { weekday: "short" }).format(d) };
+const wd2 = d => (isUr() ? WD.format(d) : WD.format(d).slice(0, 2)); // Urdu day names are never cut short
 export function initWell(c) {
   const { header, render, toast, today, esc } = c;
   const S = () => c.S;
@@ -34,8 +36,8 @@ export function initWell(c) {
     const wk = days.map(d => dayTotal(dkey(d))).filter(Boolean), avg = wk.length ? wk.reduce((a, b) => a + b, 0) / wk.length : 0;
     return `${header("App usage 📊", "#/me")}
     <div class="stats"><div><b>${hm(tot)}</b><span>${k === today() ? "logged today" : "logged"}</span></div><div><b>${ci}</b><span>pauses today ⏸️</span></div><div><b>${pt}m</b><span>in سكون</span></div></div>
-    <div class="card"><b>This week · Monday → Sunday</b><div class="bars" role="img" aria-label="Logged screen time per day this week">${days.map(d => { const kk = dkey(d), apps = (S().usage[kk] || {}).apps || {}; return `<div class="bar ${kk === k ? "sel" : ""}"><span class="stack">${APPS.filter(a => apps[a.id]).map(a => `<i style="height:${(apps[a.id] / max) * 100}%;background:${a.c}"></i>`).join("")}</span><small>${WD.format(d).slice(0, 2)}</small></div>`; }).join("")}</div>
-      ${(() => { const cur = new Date(k + "T12:00:00"), prev = new Date(cur), next = new Date(cur); prev.setDate(cur.getDate() - 1); next.setDate(cur.getDate() + 1); return `<div class="dayswitch"><button class="ghost" data-act="usageDay" data-arg="${dkey(prev)}" aria-label="Previous day">‹</button><b>${k === today() ? "Today" : cur.toLocaleDateString([], { weekday: "long", day: "numeric", month: "short" })}</b><button class="ghost" data-act="usageDay" data-arg="${dkey(next)}" aria-label="Next day" ${k === today() ? "disabled" : ""}>›</button></div>`; })()}
+    <div class="card"><b>This week · Monday → Sunday</b><div class="bars" role="img" aria-label="Logged screen time per day this week">${days.map(d => { const kk = dkey(d), apps = (S().usage[kk] || {}).apps || {}; return `<div class="bar ${kk === k ? "sel" : ""}"><span class="stack">${APPS.filter(a => apps[a.id]).map(a => `<i style="height:${(apps[a.id] / max) * 100}%;background:${a.c}"></i>`).join("")}</span><small>${wd2(d)}</small></div>`; }).join("")}</div>
+      ${(() => { const cur = new Date(k + "T12:00:00"), prev = new Date(cur), next = new Date(cur); prev.setDate(cur.getDate() - 1); next.setDate(cur.getDate() + 1); return `<div class="dayswitch"><button class="ghost" data-act="usageDay" data-arg="${dkey(prev)}" aria-label="Previous day">‹</button><b>${k === today() ? "Today" : cur.toLocaleDateString(loc(), { weekday: "long", day: "numeric", month: "short" })}</b><button class="ghost" data-act="usageDay" data-arg="${dkey(next)}" aria-label="Next day" ${k === today() ? "disabled" : ""}>›</button></div>`; })()}
       ${avg ? `<p class="mute">About ${hm(Math.round(avg))} a day on the days you logged.</p>` : ""}</div>
     ${top.length ? `<div class="card"><b>${k === today() ? "Today" : new Date(k + "T00:00").toDateString()}</b>${top.map(([id, v]) => { const a = APPS.find(x => x.id === id); return `<div class="urow"><span>${a.e} ${a.n}</span><span class="ubar"><i style="width:${(v / top[0][1]) * 100}%;background:${a.c}"></i></span><b>${hm(v)}</b></div>`; }).join("")}
       ${overs.length ? `<p class="softnote">💭 ${overs.map(([id]) => APPS.find(x => x.id === id).n).join(" and ")} went past the limit you set. No problem, just something to notice. <a href="#/challenges">Try something else?</a></p>` : top.length ? `<p class="mute">Most time: ${APPS.find(x => x.id === top[0][0]).e} ${APPS.find(x => x.id === top[0][0]).n}.</p>` : ""}</div>` : ""}
@@ -53,7 +55,7 @@ export function initWell(c) {
     const until = Math.round((bed - now) / 60000), avg = log.length ? log.reduce((a, x) => a + (x.end - x.start), 0) / log.length / 3600000 : 0;
     const sLeft = sound.on && sound.endAt ? Math.max(0, Math.round((sound.endAt - Date.now()) / 1000)) : 0;
     return `${header("Sleep 😴", "#/me")}
-    ${ss ? `<div class="card center night-card"><div class="emoji-xl">🌙</div><h2 style="margin-top:0">Good night</h2><p>Sleeping since ${new Date(ss).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}. Put the phone away 💤</p><button class="primary wide" data-act="wake">☀️ I'm awake</button><button class="ghost wide" data-act="sleepCancel">Cancel</button></div>`
+    ${ss ? `<div class="card center night-card"><div class="emoji-xl">🌙</div><h2 style="margin-top:0">Good night</h2><p>Sleeping since ${new Date(ss).toLocaleTimeString(loc(), { hour: "numeric", minute: "2-digit" })}. Put the phone away 💤</p><button class="primary wide" data-act="wake">☀️ I'm awake</button><button class="ghost wide" data-act="sleepCancel">Cancel</button></div>`
       : `<div class="card center night-card"><div class="emoji-xl">🛏️</div><p>${until <= 90 ? `Bedtime in <b>${until < 60 ? `${until} min` : hm(until)}</b>` : `Bedtime is ${S().settings.bedtime}`} · <a href="#/night">wind-down</a></p><button class="primary wide" data-act="sleepStart">😴 I'm going to sleep</button></div>`}
     <div class="card"><b>🎧 Sleep timer</b><p class="mute">Soft sound that fades out by itself. Keep سكون open; sound may stop if your screen locks.</p>
       <div class="grid2 small">${SOUNDS.map(([id, e, n]) => `<button class="qt ${sound.on === id ? "q-purple on" : "q-dim"}" data-act="sound" data-arg="${id}"><span>${e}</span><b>${n}</b>${sound.on === id ? "<small>playing</small>" : ""}</button>`).join("")}</div>
@@ -116,7 +118,7 @@ export function initWell(c) {
     return `<div class="card mood"><b>How's today? ${m ? "" : "✨"}</b><div class="emojis">${MOODS.map(([e, n]) => `<button class="${m === e ? "on" : ""}" data-act="mood" data-arg="${e}" aria-label="${n}">${e}</button>`).join("")}</div></div>`;
   }
   function moodWeek() {
-    return `<div class="moodweek" aria-label="Mood weather this week, Monday to Sunday">${monWeek(0).map(d => `<span><b>${S().mood[dkey(d)] ? weatherEmoji(S().mood[dkey(d)]) : "·"}</b><small>${WD.format(d).slice(0, 2)}</small></span>`).join("")}</div>`;
+    return `<div class="moodweek" aria-label="Mood weather this week, Monday to Sunday">${monWeek(0).map(d => `<span><b>${S().mood[dkey(d)] ? weatherEmoji(S().mood[dkey(d)]) : "·"}</b><small>${wd2(d)}</small></span>`).join("")}</div>`;
   }
   return { routes: { usage, sleep }, tabs: { usage: "me", sleep: "me" }, actions, moodRow, moodWeek, esc };
 }

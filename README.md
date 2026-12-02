@@ -24,7 +24,7 @@ F1 Pause check-in · F2 Finish-line bites (24 cards) · F3 Focus sessions + play
 - **Need help now?** (coral, on every screen, even when locked): grounding first, then one-tap call/SMS to a trusted person, counselor or emergency numbers (`CRISIS` in `content.js`, check before launch). Crisis words in the diary open it automatically.
 - **My Private Diary** with padlock, "Only you can see this", and a 2-step "Keep private / Share with counselor" dialog.
 - **App lock:** PIN (+ fingerprint / Face ID via WebAuthn), re-locks when backgrounded, 1-tap header lock.
-- **Calm Plant** grows with check-ins and never resets. **English · اردو · Roman Urdu** for core screens.
+- **Calm Plant** grows with check-ins and never resets. **English · اردو** across the whole app (Urdu is right-to-left; see `ur.js`), plus **Roman Urdu** on the core screens.
 - **Perceived performance:** skeleton cards, step-narration ticker for requests > 400 ms, offline notice + automatic sync on reconnect.
 - **Design tokens:** Deep Teal #0F766E, Soft Mint #CCFBF1, Indigo #4F46E5, Alabaster #F8FAFC, Charcoal #0F172A, Coral #E11D48 (crisis only).
 - **QA:** `node tests/qa.test.js` (360×800 + 390×844: latency/offline, 48px targets & overlaps, axe-core contrast, coral usage, re-lock, crisis pathway). Report: `docs/UX_UI_Redesign_Report.docx` (built by `tests/make_report.py`, screenshots by `tests/shots.js`).

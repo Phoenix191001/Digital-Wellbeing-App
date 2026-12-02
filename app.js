@@ -5,9 +5,10 @@ import { initAuth } from "./auth.js";
 import { initInsights } from "./insights.js";
 import { initReminders } from "./reminders.js";
 import { initCalm, isCrisisText } from "./calm.js";
-import { makeT, LANGS } from "./i18n.js";
+import { makeT, LANGS, translateTree, trUI, isUr, loc } from "./i18n.js";
 import { track, skeleton, dialog, initOffline } from "./ux.js";
 import { COUNSELOR, BITES, GROUPS, CHALLENGES, MEET_TIPS, BREAKS, SAFE, FRIEND_MSGS, CHECKLIST } from "./content.js";
+{ const nativeConfirm = window.confirm.bind(window); window.confirm = m => nativeConfirm(trUI(m)); } // native confirm, in Urdu when Urdu is on
 
 /* ---------- storage: everything lives on this device only ---------- */
 const KEY = "pause.v1";
@@ -50,6 +51,7 @@ function applySettings() {
   document.documentElement.dataset.size = S.settings.size;
   document.documentElement.dataset.theme = S.settings.theme || "calm";
   document.documentElement.lang = S.settings.lang === "ur" ? "ur" : "en";
+  document.documentElement.dir = S.settings.lang === "ur" ? "rtl" : "ltr";
   const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = S.settings.theme === "midnight" ? (S.settings.dark ? "#10132a" : "#f4f5ff") : (S.settings.dark ? "#0F172A" : "#F8FAFC");
 }
 
@@ -98,6 +100,7 @@ async function share(text) {
 // Keeps focus, typed text, scroll position, open <details> and running animations while the UI updates.
 function patch(root, html) {
   const t = document.createElement("template"); t.innerHTML = html;
+  if (isUr()) translateTree(t.content);
   morphKids(root, t.content);
 }
 // Match children by identity (tag + id/class), so a card added above doesn't force everything below to be rebuilt.
@@ -192,7 +195,7 @@ function install() {
   ${pf !== "ios" ? `<details class="card"><summary><b>📱 iPhone / iPad steps</b></summary>${ios}</details>` : ""}${pf !== "android" ? `<details class="card"><summary><b>🤖 Android steps</b></summary>${android}</details>` : ""}${pf !== "desktop" ? `<details class="card"><summary><b>💻 Show QR code</b></summary>${desktop}</details>` : ""}`}
   <div class="card"><b>Good to know</b><p class="mute">• It opens full screen like a normal app, with its own icon.<br>• It takes almost no storage and always has the newest version.<br>• Your data stays on this phone (unless you choose to sign in).<br>• To remove it, long-press the icon and choose Remove / Uninstall.</p></div>`;
 }
-const LONGDATE = new Intl.DateTimeFormat([], { weekday: "long", month: "short", day: "numeric" });
+const LONGDATE = { format: d => new Intl.DateTimeFormat(loc(), { weekday: "long", month: "short", day: "numeric" }).format(d) };
 function greet() { return t("salaam", { n: S.profile.name ? `${S.settings.lang === "ur" ? "،" : ","} <bdi>${esc(S.profile.name)}</bdi>` : "" }); }
 function home() {
   const g = ST.garden(), due = ST.dueTotal(), tasks = S.tasks.filter(x => !x.del && !x.done).length;
@@ -387,7 +390,7 @@ function me() {
 }
 
 function night() {
-  const d = new Date(), tm = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }), late = d.getHours() < 5;
+  const d = new Date(), tm = d.toLocaleTimeString(loc(), { hour: "numeric", minute: "2-digit" }), late = d.getHours() < 5;
   if (S.checklist.date !== today()) { S.checklist = { date: today(), items: [] }; save(); }
   return `${header("Night wind-down", "#/me")}
   <div class="card warm"><b>It's <span id="clock">${tm}</span>.</b> ${late ? "Five more minutes can become an hour." : `Bedtime is at ${S.settings.bedtime}.`}</div>
@@ -416,7 +419,7 @@ function week() {
   <button class="ghost block center" data-act="delWeek">Delete this data</button>`;
 }
 
-const DIARYDATE = new Intl.DateTimeFormat([], { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+const DIARYDATE = { format: d => new Intl.DateTimeFormat(loc(), { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(d) };
 function notes() {
   const ur = S.settings.lang === "ur" ? ' dir="rtl" lang="ur"' : "";
   return `${header("🔒 " + t("diary"), "#/me")}<div${ur}><p class="lockline"><span aria-hidden="true">🔒</span> <b>${t("only_you")}</b> <bdi>${S.settings.syncNotes && AU.signedIn() ? "Backed up privately to your account (you turned this on)." : "Stored only on this phone."} Not a clinical record.</bdi></p>
@@ -536,7 +539,7 @@ const A = {
   invite: a => { const c = CHALLENGES.find(x => x.id === a); share(`Want to try this with me? ${c.t} (${c.m} min)`); },
   startBites: () => { bites.set = [...BITES].sort(() => Math.random() - .5).slice(0, S.settings.bites); bites.idx = 0; go("#/read/go"); render(); },
   nextBite: () => { bites.idx++; render(); $("#app").scrollTop = 0; },
-  shareMsg: a => share(FRIEND_MSGS[+a]),
+  shareMsg: a => share(trUI(FRIEND_MSGS[+a])), // sent in the language the student sees
   addNote: () => {
     const el = $("#nt"), v = el.value.trim(); if (!v) return;
     S.notes.unshift({ ts: Date.now(), text: v }); el.value = ""; save(); // saved instantly, privately
@@ -601,7 +604,7 @@ document.addEventListener("input", e => { if (e.target.dataset.range === "bites"
 setInterval(() => {
   const el = $("#tm"), t = timer();
   if (el && t) { if (timeLeft() <= 0) render(); else el.textContent = fmt(timeLeft()); }
-  const c = $("#clock"); if (c) c.textContent = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const c = $("#clock"); if (c) c.textContent = new Date().toLocaleTimeString(loc(), { hour: "numeric", minute: "2-digit" });
   tickHooks.forEach(f => f());
   if (!document.hidden) { pauseSecs++; if (pauseSecs >= 30) flushPauseTime(); }
 }, 1000);

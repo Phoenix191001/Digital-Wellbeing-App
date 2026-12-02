@@ -1,11 +1,12 @@
 // Insights, achievements (streaks), limits, app tour, "how Pause helps", and the Home "Today" dashboard widgets.
 // Usage numbers are what the student logs (a website cannot read other apps).
 import { APPS } from "./wellbeing.js";
+import { loc, isUr } from "./i18n.js";
 
 const dkey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const daysBack = n => Array.from({ length: n }, (_, i) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (n - 1 - i)); return d; });
 const hm = m => { m = Math.round(m); return m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ""}` : `${m}m`; };
-const WEEKDAY = new Intl.DateTimeFormat([], { weekday: "short" });
+const WEEKDAY = { format: d => new Intl.DateTimeFormat(loc(), { weekday: "short" }).format(d) };
 // Mapping: every week view runs Monday → Sunday, left → right (off = weeks back)
 const monWeek = (off = 0) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) - 7 * off); return Array.from({ length: 7 }, (_, i) => { const x = new Date(d); x.setDate(d.getDate() + i); return x; }); };
 const hrs = m => `${(m / 60).toFixed(1)}h`;
@@ -85,7 +86,7 @@ export function initInsights(c) {
     const ds = n === 14 ? [...monWeek(1), ...monWeek(0)] : monWeek(0), tk = dkey(new Date()), now = Date.now();
     const vals = ds.map(d => dayTotal(dkey(d))), max = Math.max(goal() * 1.2, ...vals, 60), split = n === 14 ? 7 : 0;
     return `<div class="gplot"><span class="goalline" style="bottom:${(goal() / max) * 100}%"></span>${ds.map((d, i) => `<span class="gcol ${i < split ? "faded" : ""} ${dkey(d) === tk ? "today" : ""} ${+d > now && dkey(d) !== tk ? "future" : ""}"><i style="height:${(vals[i] / max) * 100}%"></i></span>`).join("")}</div>
-      <div class="glabels">${ds.map((d, i) => `<span class="${dkey(d) === tk ? "today" : ""}"><small>${dkey(d) === tk && opts.labels ? "Today" : WEEKDAY.format(d).slice(0, opts.labels ? 3 : 1)}</small>${opts.labels ? `<small class="v">${vals[i] ? hrs(vals[i]) : "–"}</small>` : ""}</span>`).join("")}</div>`;
+      <div class="glabels">${ds.map((d, i) => `<span class="${dkey(d) === tk ? "today" : ""}"><small>${dkey(d) === tk && opts.labels ? "Today" : (isUr() ? (opts.labels ? WEEKDAY.format(d) : d.getDate()) : WEEKDAY.format(d).slice(0, opts.labels ? 3 : 1))}</small>${opts.labels ? `<small class="v">${vals[i] ? hrs(vals[i]) : "–"}</small>` : ""}</span>`).join("")}</div>`;
   }
   function donut(range) {
     const keys = range === "1" ? [dkey(new Date())] : daysBack(7).map(dkey), sums = {};
