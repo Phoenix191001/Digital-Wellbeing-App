@@ -1,4 +1,4 @@
-# Builds docs/UX_UI_Redesign_Report.docx from the before/after screenshots and QA results.
+# Builds docs/UX_UI_Redesign_Report.docx (and, with LibreOffice, the .pdf) from the screenshots and QA results.
 # Usage: PYTHONPATH=<dir with python-docx> python3 tests/make_report.py
 import json, os, datetime
 from docx import Document
@@ -9,7 +9,7 @@ from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-BEFORE, AFTER = os.path.join(ROOT, "docs/report/before"), os.path.join(ROOT, "docs/report/after")
+BEFORE, AFTER, URDU = os.path.join(ROOT, "docs/report/before"), os.path.join(ROOT, "docs/report/after"), os.path.join(ROOT, "docs/report/urdu")
 OUT = os.path.join(ROOT, "docs/UX_UI_Redesign_Report.docx")
 TEAL, SLATE, CORAL = RGBColor(0x0F, 0x76, 0x6E), RGBColor(0x0F, 0x17, 0x2A), RGBColor(0xE1, 0x1D, 0x48)
 
@@ -94,6 +94,7 @@ for b in [
     "Home reduced to 3 primary actions + 1 daily pick (Hick’s law); crisis help in one tap from every screen.",
     "Four new screens: Mood Weather check-in, Calm down now, Need help now? crisis pathway, App lock.",
     "Coral red (#E11D48) is now used only for crisis help; everything else uses the calm teal system.",
+    "The whole app is available in Urdu (right-to-left), with English and Roman Urdu also available.",
     f"QA audit (section 6 of the blueprint): {passed} of {len(qa)} automated checks passed at 360×800 and 390×844.",
 ]: bullet(doc, b)
 doc.add_page_break()
@@ -106,7 +107,7 @@ table(doc, [
   (("Conceptual model",), "Mood Weather (Stormy · Rainy · Cloudy · Sunny), My Private Diary with a padlock, Your Calm Plant that grows. No clinical scores.", "Mood, Diary, Home"),
   (("Affordances",), "Chunky “A little → A lot” slider, bordered cards with chevrons, every target ≥ 48 × 48 px with ≥ 8 px spacing (audited).", "All screens"),
   (("Signifiers",), "Coral red only on “Need help now?” and emergency call buttons. Padlock + “Only you can see this.” on private areas.", "All screens, Diary"),
-  (("Mapping",), "Left → right everywhere: Stormy → Sunny, A little → A lot, Monday → Sunday in every week chart.", "Mood, Insights, Home, Usage"),
+  (("Mapping",), "Left → right everywhere: Stormy → Sunny, A little → A lot, Monday → Sunday in every week chart. In Urdu the order mirrors to right → left, the natural reading direction.", "Mood, Insights, Home, Usage"),
   (("Constraints",), "Optional PIN / fingerprint / Face ID lock with immediate re-lock and a 1-tap header lock; confirm dialogs before sharing or deleting diary entries; no public feeds, profiles or leaderboards.", "Lock, Diary, Settings"),
 ], ["Principle", "What we built", "Where"], [1.3, 4.1, 1.4])
 
@@ -131,7 +132,7 @@ tt = table(doc, [
 for row, light in zip(tt.rows[1:], [False, True, False, True, False, False]):
     for r in row.cells[0].paragraphs[0].runs: r.font.color.rgb = SLATE if light else RGBColor(255, 255, 255)
 bullet(doc, "system UI stack (Inter / Plus Jakarta Sans when installed). Title 22 px bold, section 17 px semibold, body 16 px with 1.5 line height, micro-copy 12–13 px.", "Typography: ")
-bullet(doc, "English, Urdu (right-to-left) and Roman Urdu for navigation, Home, Mood Weather, Calm, Need help, Diary and Lock. Peer-like greeting: “Assalam-o-Alaikum, [Name]!”.", "Localization: ")
+bullet(doc, "the whole app in Urdu (right-to-left), plus English, and Roman Urdu on the core screens. Peer-like greeting: “Assalam-o-Alaikum, [Name]!”. See section 5.", "Localization: ")
 bullet(doc, "neutral notification text (“⏸️ A quick pause?”, “🌙 Time to wind down”) — never mood or anxiety words.", "Discretion: ")
 doc.add_page_break()
 
@@ -151,20 +152,54 @@ for f, title, what, principles in SCREENS:
     q = doc.add_paragraph(); a = q.add_run("Principles: "); a.bold = True; a.font.color.rgb = TEAL; q.add_run(principles)
     doc.add_page_break()
 
+# ---------- Urdu ----------
+URDU_SHOTS = [("01-home", "Home"), ("02-mood", "Mood Weather check-in"), ("03-help", "Need help now?"), ("04-study", "Study"), ("05-pomodoro", "Pomodoro"), ("06-insights", "Insights"),
+              ("07-me", "Me"), ("08-settings", "Settings (language switch)"), ("09-stay-safe", "Stay safe"), ("10-challenges", "Challenges")]
+heading(doc, "5. The whole app in Urdu", 1)
+doc.add_paragraph("Students can pick English, اردو (Urdu) or Roman Urdu on the first screen or in Settings. Urdu now covers every screen, not only the core ones.")
+for b, txt in [
+  ("Coverage: ", "every screen and state: Home, mood, calm and crisis help, diary, lock, study tools (Pomodoro, goals, flashcards, garden), sleep, app usage, insights, achievements, all 25 challenges, reading cards, Stay safe guides, sign-in and account, community, onboarding and install guide, plus dialogs, status messages and errors."),
+  ("Right-to-left: ", "the layout mirrors: text aligns right, chevrons and back arrows flip, switches move the other way, and on PC the sidebar moves to the right. PIN keypads, timers and charts stay left-to-right so numbers read naturally."),
+  ("Dates and numbers: ", "day names, months and durations (hours and minutes) are written in Urdu words; digits stay as 0–9, as Pakistani apps commonly show them."),
+  ("How it works: ", "a dictionary of about 1,000 Urdu phrases (ur.js). Just before a screen is drawn, the app swaps each English phrase for its Urdu version, filling numbers back in. Screens did not need to be rewritten, and the English app is unchanged."),
+  ("Verified: ", "an automated crawl opens every screen in Urdu and lists any English left. What remains is intentional: app and phone-setting names students see on their phones (Instagram, Screen Time, Do Not Disturb, “Add to Home Screen”) and text students type themselves."),
+]: bullet(doc, txt, b)
+doc.add_page_break()
+for i in range(0, len(URDU_SHOTS), 4):
+    t = doc.add_table(rows=4, cols=2); t.alignment = WD_TABLE_ALIGNMENT.CENTER
+    for j, (f, title) in enumerate(URDU_SHOTS[i:i + 4]):
+        row, col = (j // 2) * 2, j % 2
+        c = t.rows[row].cells[col]; c.text = ""; rr = c.paragraphs[0].add_run(title); rr.bold = True; rr.font.color.rgb = TEAL; c.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+        para = t.rows[row + 1].cells[col].paragraphs[0]; para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        img = os.path.join(URDU, f + ".jpg")
+        if os.path.exists(img): para.add_run().add_picture(img, height=Inches(4.0))
+    doc.add_page_break()
+heading(doc, "PC layout in Urdu", 2)
+pc = os.path.join(URDU, "11-pc-home.jpg")
+if os.path.exists(pc): doc.add_picture(pc, width=Inches(6.5))
+doc.add_paragraph("On a computer the navigation sidebar sits on the right, the natural starting side for Urdu readers.")
+doc.add_page_break()
+
 # ---------- QA ----------
-heading(doc, "5. QA engineering & heuristic verification", 1)
+heading(doc, "6. QA engineering & heuristic verification", 1)
 doc.add_paragraph("Automated with Playwright (Chromium) and axe-core at 360 × 800 and 390 × 844, Slow-3G and offline network emulation. Source: tests/qa.test.js. Result: " + f"{passed}/{len(qa)} checks passed.")
 table(doc, [((x["check"],), x["viewport"], ("PASS", "D1FAE5") if x["pass"] else ("FAIL", "FFE4E6"), x["detail"][:140]) for x in qa], ["Check", "Viewport", "Result", "Measured"], [2.6, 0.8, 0.6, 2.8])
 
-heading(doc, "6. Honest limits", 1)
+heading(doc, "7. Honest limits", 1)
 for b in [
   "A website cannot read real screen time or block other apps; usage is self-logged and limits are gentle reminders.",
   "The PIN lock is a privacy screen for shared phones. Data is stored in the browser and is not encrypted; anyone with technical access to the device could still read it.",
   "Fingerprint / Face ID uses the browser’s built-in passkey prompt (WebAuthn) as a local unlock check, without a server.",
-  "Urdu and Roman Urdu cover the core, high-stress screens; study and settings screens are still in English.",
+  "Urdu covers the whole app, but was written by the team with AI help and should be proofread by a native speaker before launch. Roman Urdu still covers only the core screens.",
   "Emergency numbers (Oman 9999, Pakistan Rescue 1122) and the counselor’s contact must be checked by the team before real-world use.",
   "The redesign keeps streak badges because the team chose them earlier; the Calm Plant on Home never resets.",
 ]: bullet(doc, b)
 
 doc.save(OUT)
 print("wrote", OUT)
+# PDF copy (needs LibreOffice)
+import shutil, subprocess
+office = shutil.which("soffice") or shutil.which("libreoffice")
+if office:
+    subprocess.run([office, "--headless", "--convert-to", "pdf", "--outdir", os.path.dirname(OUT), OUT], check=True, capture_output=True)
+    print("wrote", OUT[:-5] + ".pdf")
